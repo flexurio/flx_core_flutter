@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flx_core_flutter/features/menu/presentation/widgets/menu_level_1.dart';
 import 'package:flx_core_flutter/flx_core_flutter.dart';
 import 'package:gap/gap.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:screen_identifier/screen_identifier.dart';
 
 class MenuSideNav extends StatefulWidget {
@@ -51,17 +52,19 @@ class _MenuSideNavState extends State<MenuSideNav> {
       permissions: widget.accountPermission,
       bypassPermission: widget.bypassPermission,
     );
-    return GestureDetector(
-      onTap: () {
-        if (!_hasMouse) widget.drawerTriggered?.call();
-      },
-      child: MouseRegion(
-        onEnter: (_) => setState(() {
-          _hasMouse = true;
-          _hovered = true;
-        }),
-        onExit: (_) => setState(() => _hovered = false),
-        child: _buildSideNav(menuFiltered),
+    return PointerInterceptor(
+      child: GestureDetector(
+        onTap: () {
+          if (!_hasMouse) widget.drawerTriggered?.call();
+        },
+        child: MouseRegion(
+          onEnter: (_) => setState(() {
+            _hasMouse = true;
+            _hovered = true;
+          }),
+          onExit: (_) => setState(() => _hovered = false),
+          child: _buildSideNav(menuFiltered),
+        ),
       ),
     );
   }
