@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flx_core_flutter/flx_core_flutter.dart';
 import 'package:flx_core_flutter/src/app/view/widget/search_box/search_dialog.dart';
 import 'package:gap/gap.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 class SearchBoxLarge extends StatelessWidget {
   const SearchBoxLarge({
@@ -66,22 +67,24 @@ Future<void> showSearchDialog({
   return showDialog<void>(
     context: context,
     builder: (context) {
-      return SearchDialog(
-        searchData: searchData,
-        menu: menu,
-        permissions: accountPermissions,
-        placeholderMenuList: placeholderMenuList,
-        onTap: (menu, menu2) {
-          menuBloc
-            ..add(Menu2Expanded(menu2))
-            ..add(
-              Menu3Selected(
-                home: menu.home,
-                label: menu.label,
-              ),
-            );
-          Navigator.pop(context);
-        },
+      return PointerInterceptor(
+        child: SearchDialog(
+          searchData: searchData,
+          menu: menu,
+          permissions: accountPermissions,
+          placeholderMenuList: placeholderMenuList,
+          onTap: (menu, menu2) {
+            menuBloc
+              ..add(Menu2Expanded(menu2))
+              ..add(
+                Menu3Selected(
+                  home: menu.home,
+                  label: menu.label,
+                ),
+              );
+            Navigator.pop(context);
+          },
+        ),
       );
     },
   );
