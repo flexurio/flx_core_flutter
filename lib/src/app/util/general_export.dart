@@ -82,7 +82,7 @@ class GeneralExporter<T> {
           title: 'choose_export_type'.tr(),
           actions: const [],
           popup: true,
-          width: 360,
+          width: 400,
           icon: material.Icons.download,
           child: material.Column(
             children: [
