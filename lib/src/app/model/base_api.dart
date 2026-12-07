@@ -95,32 +95,70 @@ abstract class Repository {
         return error;
       }
 
-      if (statusCode == 400 || statusCode == 500) {
-        final dynamic rawData = error.response?.data;
-        Map<String, dynamic>? data;
-
-        // Cek apakah sudah Map atau masih String
-        if (rawData is Map<String, dynamic>) {
-          data = rawData;
-        } else if (rawData is String) {
-          try {
-            final decoded = jsonDecode(rawData);
-            if (decoded is Map<String, dynamic>) {
-              data = decoded;
-            }
-          } catch (_) {
-            // parsing gagal, biarkan null
-          }
+      // Pesan dari backend untuk SEMUA status galat (dulu hanya 400/500, sehingga 403/404/409/422
+      // tampil sebagai teks DioException mentah). Tambalan lokal ERP Plant CPOB, FF-22 (7 Des 2026).
+      if (statusCode != null && statusCode >= 400) {
+        final errorMessage = _backendMessage(error.response?.data);
+        if (statusCode == 403) {
+          return ApiException('$statusCode::${_pesanAksesDitolak(errorMessage)}');
         }
-
-        final errorMessage = data?['message']?.toString();
         if (errorMessage != null && errorMessage.isNotEmpty) {
           return ApiException('$statusCode::$errorMessage');
         }
       }
+
+      // Tanpa respons: jaringan putus, server mati, atau diblokir CORS oleh browser.
+      if (error.response == null &&
+          (error.type == DioExceptionType.connectionError ||
+              error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.unknown)) {
+        return ApiException(
+          'Tidak dapat terhubung ke server. Periksa jaringan, alamat server, '
+          'atau izin CORS reverse proxy.',
+        );
+      }
     }
 
     return Exception('Error calling API: $error');
+  }
+
+  /// `message` (atau `error`/`detail`) dari body respons, baik Map maupun teks JSON.
+  static String? _backendMessage(dynamic rawData) {
+    Map<String, dynamic>? data;
+    if (rawData is Map<String, dynamic>) {
+      data = rawData;
+    } else if (rawData is String) {
+      try {
+        final decoded = jsonDecode(rawData);
+        if (decoded is Map<String, dynamic>) data = decoded;
+      } catch (_) {
+        final s = rawData.trim();
+        return s.isEmpty ? null : s;
+      }
+    }
+    final pesan = (data?['message'] ?? data?['error'] ?? data?['detail'])?.toString().trim();
+    return (pesan == null || pesan.isEmpty) ? null : pesan;
+  }
+
+  /// 403 dari flx-nocode-api ("Forbidden: ...") -> kalimat Indonesia; rincian asli tetap disertakan.
+  static String _pesanAksesDitolak(String? pesan) {
+    const awal = 'Akses ditolak';
+    if (pesan == null || pesan.isEmpty) {
+      return '$awal: akun Anda tidak memiliki hak untuk tindakan ini.';
+    }
+    final isi = pesan.replaceFirst(RegExp(r'^forbidden:\s*', caseSensitive: false), '');
+    final transisi = RegExp(
+      r"role '([^']*)' is not permitted to transition from '([^']*)' to '([^']*)'",
+    ).firstMatch(isi);
+    if (transisi != null) {
+      return '$awal: peran akun Anda (${transisi.group(1)}) tidak diizinkan '
+          'mengubah status dari ${transisi.group(2)} ke ${transisi.group(3)}. '
+          'Masuk dengan akun yang memiliki peran untuk tombol ini.';
+    }
+    if (isi.toLowerCase().startsWith('signature required')) {
+      return '$awal: tanda tangan elektronik diperlukan atau tidak sah ($isi).';
+    }
+    return '$awal: $isi';
   }
 }
 
