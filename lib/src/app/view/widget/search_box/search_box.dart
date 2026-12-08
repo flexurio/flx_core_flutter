@@ -11,6 +11,7 @@ class SearchBoxLarge extends StatelessWidget {
     required this.permissions,
     required this.searchData,
     this.placeholderMenuList,
+    this.showSearchShortcut = false,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class SearchBoxLarge extends StatelessWidget {
   final List<String> permissions;
   final List<Widget> Function(BuildContext context, String query) searchData;
   final Widget? placeholderMenuList;
+  final bool showSearchShortcut;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,23 @@ class SearchBoxLarge extends StatelessWidget {
                 const Icon(Icons.search),
                 const Gap(12),
                 Text('${'search'.tr()} ...'),
+                if (showSearchShortcut) ...[
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.cardColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      'Shift + Alt + P',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

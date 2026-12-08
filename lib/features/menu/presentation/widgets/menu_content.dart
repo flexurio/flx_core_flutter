@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flx_core_flutter/flx_core_flutter.dart';
-import 'package:flx_core_flutter/src/app/view/widget/offline_indicator.dart';
 import 'package:screen_identifier/screen_identifier.dart';
 
 class MenuContent extends StatelessWidget {
   const MenuContent({
     required this.appName,
+    this.showConnectionStatus = false,
     super.key,
   });
 
   final String appName;
+  final bool showConnectionStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -68,11 +69,13 @@ class MenuContent extends StatelessWidget {
                                 );
                               },
                             ),
-                            const Positioned(
+                            Positioned(
                               top: 0,
                               right: 0,
                               left: 0,
-                              child: OfflineIndicator(),
+                              child: showConnectionStatus
+                                  ? const ConnectionStatusIndicator()
+                                  : const OfflineIndicator(),
                             ),
                           ],
                         ),

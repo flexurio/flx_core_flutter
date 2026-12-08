@@ -19,6 +19,7 @@ class TopBar extends StatelessWidget {
     this.placeholderMenuList,
     this.withAppearance = false,
     this.keepLoginWidget,
+    this.showSearchShortcut = false,
     super.key,
   });
 
@@ -34,6 +35,7 @@ class TopBar extends StatelessWidget {
   final Widget? placeholderMenuList;
   final bool withAppearance;
   final Widget? keepLoginWidget;
+  final bool showSearchShortcut;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +111,7 @@ class TopBar extends StatelessWidget {
                 permissions: accountPermission,
                 searchData: searchData,
                 placeholderMenuList: placeholderMenuList,
+                showSearchShortcut: showSearchShortcut,
               ),
             ),
             const SizedBox(width: 24),

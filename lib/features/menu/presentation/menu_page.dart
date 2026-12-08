@@ -29,6 +29,8 @@ class MenuPage extends StatefulWidget {
     this.withAppearance = false,
     this.showMenuName,
     this.keepLoginWidget,
+    this.showConnectionStatus = false,
+    this.showSearchShortcut = false,
   });
 
   final List<Widget> Function(BuildContext context, String query) searchData;
@@ -50,6 +52,8 @@ class MenuPage extends StatefulWidget {
   final bool withAppearance;
   final bool? showMenuName;
   final Widget? keepLoginWidget;
+  final bool showConnectionStatus;
+  final bool showSearchShortcut;
 
   // Static Getter
 
@@ -78,6 +82,8 @@ class MenuPage extends StatefulWidget {
     bool withAppearance = false,
     bool? showMenuName,
     Widget? keepLoginWidget,
+    bool showConnectionStatus = false,
+    bool showSearchShortcut = false,
   }) {
     customWelcomePage = welcomePage;
     tableSearchMode = searchMode;
@@ -113,6 +119,8 @@ class MenuPage extends StatefulWidget {
         withAppearance: withAppearance,
         showMenuName: showMenuName,
         keepLoginWidget: keepLoginWidget,
+        showConnectionStatus: showConnectionStatus,
+        showSearchShortcut: showSearchShortcut,
       ),
     );
   }
@@ -133,7 +141,10 @@ class _MenuPageState extends State<MenuPage> {
   Widget _buildContent(ScreenIdentifier screenIdentifier) {
     return Stack(
       children: [
-        MenuContent(appName: widget.appName),
+        MenuContent(
+          appName: widget.appName,
+          showConnectionStatus: widget.showConnectionStatus,
+        ),
         _buildTopBar(),
         _buildSideNav(screenIdentifier),
         const Align(
@@ -253,6 +264,7 @@ class _MenuPageState extends State<MenuPage> {
       placeholderMenuList: widget.placeholderMenuList,
       withAppearance: widget.withAppearance,
       keepLoginWidget: widget.keepLoginWidget,
+      showSearchShortcut: widget.showSearchShortcut,
       drawerTriggered: () {
         _scaffoldKey.currentState?.openDrawer();
       },
