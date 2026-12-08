@@ -70,7 +70,7 @@ class MenuPage extends StatefulWidget {
     required void Function() onLogout,
     required void Function(BuildContext context) onChangePassword,
     required List<Widget> Function(BuildContext context, String query)
-        searchData,
+    searchData,
     String? logoUrl,
     String? logoNamed,
     VoidCallback? initialState,
@@ -91,10 +91,7 @@ class MenuPage extends StatefulWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => MenuBloc(
-            logoUrl: logoUrl,
-            logoNamedUrl: logoNamed,
-          ),
+          create: (_) => MenuBloc(logoUrl: logoUrl, logoNamedUrl: logoNamed),
         ),
         BlocProvider(create: (_) => MenuCollapseBloc()),
         BlocProvider.value(value: SidebarMenuDisplayBloc.instance),
@@ -147,10 +144,7 @@ class _MenuPageState extends State<MenuPage> {
         ),
         _buildTopBar(),
         _buildSideNav(screenIdentifier),
-        const Align(
-          alignment: Alignment.bottomRight,
-          child: VersionInfo(),
-        ),
+        const Align(alignment: Alignment.bottomRight, child: VersionInfo()),
       ],
     );
   }
@@ -160,11 +154,8 @@ class _MenuPageState extends State<MenuPage> {
     final collapse = context.read<MenuCollapseBloc>();
     return Shortcuts(
       shortcuts: {
-        LogicalKeySet(
-          LogicalKeyboardKey.shift,
-          LogicalKeyboardKey.alt,
-          LogicalKeyboardKey.keyP,
-        ): SearchIntent(),
+        const SingleActivator(LogicalKeyboardKey.keyS, alt: true):
+            SearchIntent(),
         LogicalKeySet(
           LogicalKeyboardKey.shift,
           LogicalKeyboardKey.alt,
@@ -198,7 +189,7 @@ class _MenuPageState extends State<MenuPage> {
           builder: (context, collapsed) {
             return ScreenIdentifierBuilder(
               builder: (context, screenIdentifier) {
-// Controlled by user collapse state
+                // Controlled by user collapse state
                 return Scaffold(
                   key: _scaffoldKey,
                   drawer: MenuSideNav(
@@ -232,10 +223,7 @@ class _MenuPageState extends State<MenuPage> {
         }
       },
       child: Visibility(
-        visible: screenIdentifier.conditions(
-          sm: false,
-          md: true,
-        ),
+        visible: screenIdentifier.conditions(sm: false, md: true),
         child: MenuSideNav(
           logoNamedUrl: widget.logoNamed,
           logoUrl: widget.logoUrl,
@@ -273,10 +261,7 @@ class _MenuPageState extends State<MenuPage> {
 }
 
 class _Boxed extends StatelessWidget {
-  const _Boxed({
-    required this.enabled,
-    required this.child,
-  });
+  const _Boxed({required this.enabled, required this.child});
 
   final bool enabled;
   final Widget child;
@@ -292,12 +277,7 @@ class _Boxed extends StatelessWidget {
         padding: const EdgeInsets.all(40),
         child: Container(
           decoration: BoxDecoration(
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 40,
-              ),
-            ],
+            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 40)],
             borderRadius: BorderRadius.circular(24),
           ),
           child: ClipRRect(
@@ -311,9 +291,7 @@ class _Boxed extends StatelessWidget {
 }
 
 class VersionInfo extends StatelessWidget {
-  const VersionInfo({
-    super.key,
-  });
+  const VersionInfo({super.key});
 
   @override
   Widget build(BuildContext context) {

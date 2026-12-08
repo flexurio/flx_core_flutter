@@ -60,10 +60,7 @@ class SearchBoxLarge extends StatelessWidget {
                       color: theme.cardColor,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text(
-                      'Shift + Alt + P',
-                      style: TextStyle(fontSize: 12),
-                    ),
+                    child: const Text('⌥ + S', style: TextStyle(fontSize: 12)),
                   ),
                 ],
               ],
@@ -95,12 +92,7 @@ Future<void> showSearchDialog({
           onTap: (menu, menu2) {
             menuBloc
               ..add(Menu2Expanded(menu2))
-              ..add(
-                Menu3Selected(
-                  home: menu.home,
-                  label: menu.label,
-                ),
-              );
+              ..add(Menu3Selected(home: menu.home, label: menu.label));
             Navigator.pop(context);
           },
         ),
@@ -112,10 +104,7 @@ Future<void> showSearchDialog({
 class SearchIntent extends Intent {}
 
 class SearchBox extends StatelessWidget {
-  const SearchBox({
-    super.key,
-    this.onChanged,
-  });
+  const SearchBox({super.key, this.onChanged});
   final void Function(String)? onChanged;
 
   @override
@@ -133,8 +122,9 @@ class SearchBox extends StatelessWidget {
           prefixIcon: const Icon(Icons.search),
           hintText: '${'type_here_to_search'.tr()} ...',
           hintStyle: TextStyle(
-            color: theme.textTheme.bodyMedium?.color
-                ?.withValues(alpha: theme.modeCondition(.7, .3)),
+            color: theme.textTheme.bodyMedium?.color?.withValues(
+              alpha: theme.modeCondition(.7, .3),
+            ),
           ),
           border: InputBorder.none,
         ),
