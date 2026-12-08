@@ -9,8 +9,10 @@ class AccountButton extends StatelessWidget {
     required this.onLogout,
     required this.onChangePassword,
     this.withAppearance = false,
+    this.showChangePassword = true,
     super.key,
     this.padding,
+    this.onUpdateWeb,
   });
 
   final double? padding;
@@ -19,6 +21,8 @@ class AccountButton extends StatelessWidget {
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool withAppearance;
+  final bool showChangePassword;
+  final VoidCallback? onUpdateWeb;
 
   static void showProfilePopUp({
     required BuildContext context,
@@ -27,6 +31,8 @@ class AccountButton extends StatelessWidget {
     required void Function() onLogout,
     required void Function(BuildContext context) onChangePassword,
     bool withAppearance = false,
+    bool showChangePassword = true,
+    VoidCallback? onUpdateWeb,
   }) {
     showDialog<void>(
       context: context,
@@ -36,6 +42,8 @@ class AccountButton extends StatelessWidget {
         onLogout,
         onChangePassword,
         withAppearance: withAppearance,
+        showChangePassword: showChangePassword,
+        onUpdateWeb: onUpdateWeb,
       ),
     );
   }
@@ -54,6 +62,8 @@ class AccountButton extends StatelessWidget {
               onLogout,
               onChangePassword,
               withAppearance: withAppearance,
+              showChangePassword: showChangePassword,
+              onUpdateWeb: onUpdateWeb,
             ),
           );
         },
@@ -77,6 +87,8 @@ class AvatarNameEmail extends StatelessWidget {
     required this.isOnPop,
     this.avatarWidth = 70,
     this.withAppearance = false,
+    this.showChangePassword = true,
+    this.onUpdateWeb,
     super.key,
   });
 
@@ -87,6 +99,8 @@ class AvatarNameEmail extends StatelessWidget {
   final void Function(BuildContext context) onChangePassword;
   final bool isOnPop;
   final bool withAppearance;
+  final bool showChangePassword;
+  final VoidCallback? onUpdateWeb;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +118,8 @@ class AvatarNameEmail extends StatelessWidget {
                       onLogout,
                       onChangePassword,
                       withAppearance: withAppearance,
+                      showChangePassword: showChangePassword,
+                      onUpdateWeb: onUpdateWeb,
                     ),
                   );
                 },
@@ -148,6 +164,8 @@ class _PopUpDialogProfile extends StatelessWidget {
     this.onLogout,
     this.onChangePassword, {
     this.withAppearance = false,
+    this.showChangePassword = true,
+    this.onUpdateWeb,
   });
 
   final String title;
@@ -155,6 +173,8 @@ class _PopUpDialogProfile extends StatelessWidget {
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool withAppearance;
+  final bool showChangePassword;
+  final VoidCallback? onUpdateWeb;
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +197,8 @@ class _PopUpDialogProfile extends StatelessWidget {
             title: title,
             subtitle: subtitle,
             withAppearance: withAppearance,
+            showChangePassword: showChangePassword,
+            onUpdateWeb: onUpdateWeb,
           ),
         ),
         const Gap(12),
@@ -196,13 +218,27 @@ class _PopUpDialogProfile extends StatelessWidget {
             onTap: () => showAppearanceDialog(context: context),
           ),
         ],
-        const Divider(height: 0),
-        _ListMenu(
-          color: Colors.green,
-          icon: const Icon(Icons.key),
-          label: 'Change Password',
-          onTap: () => onChangePassword(context),
-        ),
+        if (showChangePassword) ...[
+          const Divider(height: 0),
+          _ListMenu(
+            color: Colors.green,
+            icon: const Icon(Icons.key),
+            label: 'Change Password',
+            onTap: () => onChangePassword(context),
+          ),
+        ],
+        if (onUpdateWeb != null) ...[
+          const Divider(height: 0),
+          _ListMenu(
+            color: Colors.green,
+            icon: const Icon(Icons.refresh),
+            label: 'Update Web',
+            onTap: () {
+              Navigator.pop(context);
+              onUpdateWeb?.call();
+            },
+          ),
+        ],
         const Divider(height: 0),
         _ListMenu(
           color: Colors.red,

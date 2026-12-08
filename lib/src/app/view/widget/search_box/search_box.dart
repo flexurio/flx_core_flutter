@@ -11,6 +11,7 @@ class SearchBoxLarge extends StatelessWidget {
     required this.permissions,
     required this.searchData,
     this.placeholderMenuList,
+    this.showSearchShortcut = false,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class SearchBoxLarge extends StatelessWidget {
   final List<String> permissions;
   final List<Widget> Function(BuildContext context, String query) searchData;
   final Widget? placeholderMenuList;
+  final bool showSearchShortcut;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,20 @@ class SearchBoxLarge extends StatelessWidget {
                 const Icon(Icons.search),
                 const Gap(12),
                 Text('${'search'.tr()} ...'),
+                if (showSearchShortcut) ...[
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.cardColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text('⌥ + S', style: TextStyle(fontSize: 12)),
+                  ),
+                ],
               ],
             ),
           ),
@@ -76,12 +92,7 @@ Future<void> showSearchDialog({
           onTap: (menu, menu2) {
             menuBloc
               ..add(Menu2Expanded(menu2))
-              ..add(
-                Menu3Selected(
-                  home: menu.home,
-                  label: menu.label,
-                ),
-              );
+              ..add(Menu3Selected(home: menu.home, label: menu.label));
             Navigator.pop(context);
           },
         ),
@@ -93,10 +104,7 @@ Future<void> showSearchDialog({
 class SearchIntent extends Intent {}
 
 class SearchBox extends StatelessWidget {
-  const SearchBox({
-    super.key,
-    this.onChanged,
-  });
+  const SearchBox({super.key, this.onChanged});
   final void Function(String)? onChanged;
 
   @override
@@ -114,8 +122,9 @@ class SearchBox extends StatelessWidget {
           prefixIcon: const Icon(Icons.search),
           hintText: '${'type_here_to_search'.tr()} ...',
           hintStyle: TextStyle(
-            color: theme.textTheme.bodyMedium?.color
-                ?.withValues(alpha: theme.modeCondition(.7, .3)),
+            color: theme.textTheme.bodyMedium?.color?.withValues(
+              alpha: theme.modeCondition(.7, .3),
+            ),
           ),
           border: InputBorder.none,
         ),
