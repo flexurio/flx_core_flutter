@@ -18,8 +18,10 @@ class TopBar extends StatelessWidget {
     required this.logoNamedUrl,
     this.placeholderMenuList,
     this.withAppearance = false,
+    this.showChangePassword = true,
     this.keepLoginWidget,
     this.showSearchShortcut = false,
+    this.onUpdateWeb,
     super.key,
   });
 
@@ -34,8 +36,10 @@ class TopBar extends StatelessWidget {
   final void Function(BuildContext context) onChangePassword;
   final Widget? placeholderMenuList;
   final bool withAppearance;
+  final bool showChangePassword;
   final Widget? keepLoginWidget;
   final bool showSearchShortcut;
+  final VoidCallback? onUpdateWeb;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +66,8 @@ class TopBar extends StatelessWidget {
                   subtitle: accountSubtitle,
                   onLogout: onLogout,
                   withAppearance: withAppearance,
+                  showChangePassword: showChangePassword,
+                  onUpdateWeb: onUpdateWeb,
                 ),
                 // const Gap(24),
               ],
@@ -94,10 +100,7 @@ class TopBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'today'.tr(),
-                  style: const TextStyle(color: Colors.grey),
-                ),
+                Text('today'.tr(), style: const TextStyle(color: Colors.grey)),
                 Text(
                   DateFormat('E, MMM d, yyyy').format(DateTime.now()),
                   style: const TextStyle(fontSize: 18),
@@ -151,6 +154,8 @@ class TopBar extends StatelessWidget {
       subtitle: accountSubtitle,
       onLogout: onLogout,
       withAppearance: withAppearance,
+      showChangePassword: showChangePassword,
+      onUpdateWeb: onUpdateWeb,
     );
   }
 
@@ -161,10 +166,7 @@ class TopBar extends StatelessWidget {
           const SwitchLightDarkMode(),
           const Gap(24),
           const SwitchLanguage(),
-          if (keepLoginWidget != null) ...[
-            const Gap(12),
-            keepLoginWidget!,
-          ],
+          if (keepLoginWidget != null) ...[const Gap(12), keepLoginWidget!],
           const Gap(6),
         ],
       ),
@@ -182,6 +184,8 @@ class TopBar extends StatelessWidget {
         title: accountName,
         subtitle: accountSubtitle,
         withAppearance: withAppearance,
+        showChangePassword: showChangePassword,
+        onUpdateWeb: onUpdateWeb,
       ),
     );
   }

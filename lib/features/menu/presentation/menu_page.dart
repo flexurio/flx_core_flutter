@@ -27,10 +27,12 @@ class MenuPage extends StatefulWidget {
     this.tableHoverEffect,
     this.welcomePage, {
     this.withAppearance = false,
+    this.showChangePassword = true,
     this.showMenuName,
     this.keepLoginWidget,
     this.showConnectionStatus = false,
     this.showSearchShortcut = false,
+    this.onUpdateWeb,
   });
 
   final List<Widget> Function(BuildContext context, String query) searchData;
@@ -50,10 +52,12 @@ class MenuPage extends StatefulWidget {
   final bool tableHoverEffect;
   final Widget? welcomePage;
   final bool withAppearance;
+  final bool showChangePassword;
   final bool? showMenuName;
   final Widget? keepLoginWidget;
   final bool showConnectionStatus;
   final bool showSearchShortcut;
+  final VoidCallback? onUpdateWeb;
 
   // Static Getter
 
@@ -80,10 +84,12 @@ class MenuPage extends StatefulWidget {
     DataTableSearchMode searchMode = DataTableSearchMode.submit,
     bool tableHoverEffect = false,
     bool withAppearance = false,
+    bool showChangePassword = true,
     bool? showMenuName,
     Widget? keepLoginWidget,
     bool showConnectionStatus = false,
     bool showSearchShortcut = false,
+    VoidCallback? onUpdateWeb,
   }) {
     customWelcomePage = welcomePage;
     tableSearchMode = searchMode;
@@ -114,10 +120,12 @@ class MenuPage extends StatefulWidget {
         tableHoverEffect,
         welcomePage,
         withAppearance: withAppearance,
+        showChangePassword: showChangePassword,
         showMenuName: showMenuName,
         keepLoginWidget: keepLoginWidget,
         showConnectionStatus: showConnectionStatus,
         showSearchShortcut: showSearchShortcut,
+        onUpdateWeb: onUpdateWeb,
       ),
     );
   }
@@ -251,8 +259,10 @@ class _MenuPageState extends State<MenuPage> {
       onChangePassword: widget.onChangePassword,
       placeholderMenuList: widget.placeholderMenuList,
       withAppearance: widget.withAppearance,
+      showChangePassword: widget.showChangePassword,
       keepLoginWidget: widget.keepLoginWidget,
       showSearchShortcut: widget.showSearchShortcut,
+      onUpdateWeb: widget.onUpdateWeb,
       drawerTriggered: () {
         _scaffoldKey.currentState?.openDrawer();
       },

@@ -33,6 +33,7 @@ Widget topBarUseCase(BuildContext context) {
             onLogout: () {},
             drawerTriggered: () {},
             onChangePassword: (context) {},
+            onUpdateWeb: () {},
             searchData: (context, query) => [
               const ListTile(
                 leading: Icon(Icons.search),
