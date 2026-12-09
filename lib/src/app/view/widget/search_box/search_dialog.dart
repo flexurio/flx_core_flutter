@@ -11,6 +11,7 @@ class SearchDialog extends StatefulWidget {
     required this.permissions,
     required this.searchData,
     this.placeholderMenuList,
+    this.showOnlyMenuTab = false,
     super.key,
   });
   final void Function(Menu3, String) onTap;
@@ -18,6 +19,7 @@ class SearchDialog extends StatefulWidget {
   final List<String> permissions;
   final List<Widget> Function(BuildContext context, String query) searchData;
   final Widget? placeholderMenuList;
+  final bool showOnlyMenuTab;
 
   @override
   State<SearchDialog> createState() => _SearchDialogState();
@@ -75,16 +77,19 @@ class _SearchDialogState extends State<SearchDialog> {
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(
-              children: [
-                _Tab(label: 'All', selected: true),
-                Gap(3),
-                _Tab(label: 'Menu', selected: false),
-                Gap(3),
-                _Tab(label: 'Ticket', selected: false),
-              ],
+              children:
+                  widget.showOnlyMenuTab
+                      ? const [_Tab(label: 'Menu', selected: true)]
+                      : const [
+                        _Tab(label: 'All', selected: true),
+                        Gap(3),
+                        _Tab(label: 'Menu', selected: false),
+                        Gap(3),
+                        _Tab(label: 'Ticket', selected: false),
+                      ],
             ),
           ),
           const Divider(),

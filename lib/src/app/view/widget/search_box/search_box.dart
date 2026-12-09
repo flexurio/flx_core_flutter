@@ -12,6 +12,7 @@ class SearchBoxLarge extends StatelessWidget {
     required this.searchData,
     this.placeholderMenuList,
     this.showSearchShortcut = false,
+    this.showOnlyMenuTab = false,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class SearchBoxLarge extends StatelessWidget {
   final List<Widget> Function(BuildContext context, String query) searchData;
   final Widget? placeholderMenuList;
   final bool showSearchShortcut;
+  final bool showOnlyMenuTab;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class SearchBoxLarge extends StatelessWidget {
               accountPermissions: permissions,
               searchData: searchData,
               placeholderMenuList: placeholderMenuList,
+              showOnlyMenuTab: showOnlyMenuTab,
             );
           },
           child: Container(
@@ -78,6 +81,7 @@ Future<void> showSearchDialog({
   required List<String> accountPermissions,
   required List<Widget> Function(BuildContext context, String query) searchData,
   Widget? placeholderMenuList,
+  bool showOnlyMenuTab = false,
 }) {
   final menuBloc = MenuBloc.instance;
   return showDialog<void>(
@@ -89,6 +93,7 @@ Future<void> showSearchDialog({
           menu: menu,
           permissions: accountPermissions,
           placeholderMenuList: placeholderMenuList,
+          showOnlyMenuTab: showOnlyMenuTab,
           onTap: (menu, menu2) {
             menuBloc
               ..add(Menu2Expanded(menu2))

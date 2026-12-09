@@ -32,6 +32,7 @@ class MenuPage extends StatefulWidget {
     this.keepLoginWidget,
     this.showConnectionStatus = false,
     this.showSearchShortcut = false,
+    this.showOnlyMenuTab = false,
     this.onUpdateWeb,
   });
 
@@ -57,6 +58,7 @@ class MenuPage extends StatefulWidget {
   final Widget? keepLoginWidget;
   final bool showConnectionStatus;
   final bool showSearchShortcut;
+  final bool showOnlyMenuTab;
   final VoidCallback? onUpdateWeb;
 
   // Static Getter
@@ -89,6 +91,7 @@ class MenuPage extends StatefulWidget {
     Widget? keepLoginWidget,
     bool showConnectionStatus = false,
     bool showSearchShortcut = false,
+    bool showOnlyMenuTab = false,
     VoidCallback? onUpdateWeb,
   }) {
     customWelcomePage = welcomePage;
@@ -125,6 +128,7 @@ class MenuPage extends StatefulWidget {
         keepLoginWidget: keepLoginWidget,
         showConnectionStatus: showConnectionStatus,
         showSearchShortcut: showSearchShortcut,
+        showOnlyMenuTab: showOnlyMenuTab,
         onUpdateWeb: onUpdateWeb,
       ),
     );
@@ -165,10 +169,11 @@ class _MenuPageState extends State<MenuPage> {
         const SingleActivator(LogicalKeyboardKey.keyS, alt: true):
             SearchIntent(),
         LogicalKeySet(
-          LogicalKeyboardKey.shift,
-          LogicalKeyboardKey.alt,
-          LogicalKeyboardKey.keyT,
-        ): GoToTicketIntent(),
+              LogicalKeyboardKey.shift,
+              LogicalKeyboardKey.alt,
+              LogicalKeyboardKey.keyT,
+            ):
+            GoToTicketIntent(),
         LogicalKeySet(LogicalKeyboardKey.alt, LogicalKeyboardKey.keyD):
             MenuCollapseIntent(),
       },
@@ -182,6 +187,7 @@ class _MenuPageState extends State<MenuPage> {
                 accountPermissions: widget.accountPermissions,
                 searchData: widget.searchData,
                 placeholderMenuList: widget.placeholderMenuList,
+                showOnlyMenuTab: widget.showOnlyMenuTab,
               );
               return null;
             },
@@ -262,6 +268,7 @@ class _MenuPageState extends State<MenuPage> {
       showChangePassword: widget.showChangePassword,
       keepLoginWidget: widget.keepLoginWidget,
       showSearchShortcut: widget.showSearchShortcut,
+      showOnlyMenuTab: widget.showOnlyMenuTab,
       onUpdateWeb: widget.onUpdateWeb,
       drawerTriggered: () {
         _scaffoldKey.currentState?.openDrawer();
