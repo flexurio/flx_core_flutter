@@ -11,6 +11,7 @@ class ConnectionStatusIndicator extends StatefulWidget {
     this.offlineText = 'No Internet Connection',
     this.onlineText = 'Back Online',
     this.onlineHideDuration = const Duration(seconds: 3),
+    this.autoHide = false,
     this.initialConnectivityCheck,
     this.connectivityStream,
     this.hasInternetConnection,
@@ -19,6 +20,7 @@ class ConnectionStatusIndicator extends StatefulWidget {
   final String offlineText;
   final String onlineText;
   final Duration onlineHideDuration;
+  final bool autoHide;
   final Future<List<ConnectivityResult>> Function()? initialConnectivityCheck;
   final Stream<List<ConnectivityResult>>? connectivityStream;
   final Future<bool> Function()? hasInternetConnection;
@@ -31,7 +33,7 @@ class ConnectionStatusIndicator extends StatefulWidget {
 class _ConnectionStatusIndicatorState extends State<ConnectionStatusIndicator>
     with SingleTickerProviderStateMixin {
   bool _isDeviceConnected = true;
-  bool _isVisible = false;
+  late bool _isVisible = widget.autoHide;
   StreamSubscription<List<ConnectivityResult>>? _subscription;
   Timer? _timer;
 
@@ -44,10 +46,7 @@ class _ConnectionStatusIndicatorState extends State<ConnectionStatusIndicator>
     begin: const Offset(0, -1),
     end: Offset.zero,
   ).animate(
-    CurvedAnimation(
-      parent: _controller,
-      curve: Curves.fastEaseInToSlowEaseOut,
-    ),
+    CurvedAnimation(parent: _controller, curve: Curves.fastEaseInToSlowEaseOut),
   );
 
   @override
@@ -59,6 +58,10 @@ class _ConnectionStatusIndicatorState extends State<ConnectionStatusIndicator>
     final stream =
         widget.connectivityStream ?? Connectivity().onConnectivityChanged;
 
+    if (widget.autoHide) {
+      _controller.forward();
+      _scheduleHide();
+    }
     check().then(_updateConnectivity);
     _subscription = stream.listen(_updateConnectivity);
   }
@@ -66,7 +69,7 @@ class _ConnectionStatusIndicatorState extends State<ConnectionStatusIndicator>
   void _onAnimationStatusChanged(AnimationStatus status) {
     if (status == AnimationStatus.dismissed &&
         mounted &&
-        _isDeviceConnected &&
+        (_isDeviceConnected || widget.autoHide) &&
         _isVisible) {
       setState(() {
         _isVisible = false;
@@ -97,19 +100,23 @@ class _ConnectionStatusIndicatorState extends State<ConnectionStatusIndicator>
         _isVisible = true;
       });
 
-      if (isConnected) {
-        if (!_controller.isCompleted) {
-          await _controller.forward();
-        }
-        _timer = Timer(widget.onlineHideDuration, () {
-          if (mounted) {
-            _controller.reverse();
-          }
-        });
-      } else {
+      if (widget.autoHide || isConnected) {
+        _scheduleHide();
+      }
+
+      if (!_controller.isCompleted) {
         await _controller.forward();
       }
     }
+  }
+
+  void _scheduleHide() {
+    _timer?.cancel();
+    _timer = Timer(widget.onlineHideDuration, () {
+      if (mounted) {
+        _controller.reverse();
+      }
+    });
   }
 
   @override
@@ -124,58 +131,60 @@ class _ConnectionStatusIndicatorState extends State<ConnectionStatusIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = _isDeviceConnected
-        ? const Color(0xFF16A34A)
-        : const Color(0xFFD92D20);
+    final backgroundColor =
+        _isDeviceConnected ? const Color(0xFF16A34A) : const Color(0xFFD92D20);
 
     return IgnorePointer(
       ignoring: !_isVisible,
-      child: SlideTransition(
-        position: _offsetAnimation,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Center(
-            child: Material(
-              color: Colors.transparent,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: [
-                    BoxShadow(
-                      color: backgroundColor.withValues(alpha: 0.35),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      _isDeviceConnected
-                          ? Icons.wifi_rounded
-                          : Icons.wifi_off_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _isDeviceConnected
-                          ? widget.onlineText
-                          : widget.offlineText,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+      child: Offstage(
+        offstage: !_isVisible,
+        child: SlideTransition(
+          position: _offsetAnimation,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Center(
+              child: Material(
+                color: Colors.transparent,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: backgroundColor.withValues(alpha: 0.35),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _isDeviceConnected
+                            ? Icons.wifi_rounded
+                            : Icons.wifi_off_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _isDeviceConnected
+                            ? widget.onlineText
+                            : widget.offlineText,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

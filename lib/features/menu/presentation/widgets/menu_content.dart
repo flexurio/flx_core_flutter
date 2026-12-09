@@ -73,9 +73,12 @@ class MenuContent extends StatelessWidget {
                               top: 0,
                               right: 0,
                               left: 0,
-                              child: showConnectionStatus
-                                  ? const ConnectionStatusIndicator()
-                                  : const OfflineIndicator(),
+                              child:
+                                  showConnectionStatus
+                                      ? const ConnectionStatusIndicator(
+                                        autoHide: true,
+                                      )
+                                      : const OfflineIndicator(),
                             ),
                           ],
                         ),

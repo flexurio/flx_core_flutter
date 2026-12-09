@@ -21,6 +21,7 @@ class TopBar extends StatelessWidget {
     this.showChangePassword = true,
     this.keepLoginWidget,
     this.showSearchShortcut = false,
+    this.showOnlyMenuTab = false,
     this.onUpdateWeb,
     super.key,
   });
@@ -39,6 +40,7 @@ class TopBar extends StatelessWidget {
   final bool showChangePassword;
   final Widget? keepLoginWidget;
   final bool showSearchShortcut;
+  final bool showOnlyMenuTab;
   final VoidCallback? onUpdateWeb;
 
   @override
@@ -115,6 +117,7 @@ class TopBar extends StatelessWidget {
                 searchData: searchData,
                 placeholderMenuList: placeholderMenuList,
                 showSearchShortcut: showSearchShortcut,
+                showOnlyMenuTab: showOnlyMenuTab,
               ),
             ),
             const SizedBox(width: 24),
@@ -196,9 +199,7 @@ class TopBar extends StatelessWidget {
 }
 
 class SwitchLightDarkMode extends StatelessWidget {
-  const SwitchLightDarkMode({
-    super.key,
-  });
+  const SwitchLightDarkMode({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -226,10 +227,7 @@ class SwitchLightDarkMode extends StatelessWidget {
 }
 
 class LogOutButton extends StatelessWidget {
-  const LogOutButton({
-    required this.onLogout,
-    super.key,
-  });
+  const LogOutButton({required this.onLogout, super.key});
 
   final void Function() onLogout;
 
