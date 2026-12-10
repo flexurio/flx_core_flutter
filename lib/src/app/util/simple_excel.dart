@@ -89,6 +89,9 @@ List<int> simpleExcel<T>({
         ..value = _toCellValue(value, numeric: column.numeric)
         ..cellStyle = CellStyle(
           backgroundColorHex: rowBg,
+          numberFormat: value is DateTime
+              ? NumFormat.defaultDateTime
+              : NumFormat.standard_0,
           horizontalAlign:
               column.numeric ? HorizontalAlign.Right : HorizontalAlign.Left,
         );
