@@ -36,8 +36,10 @@ class _DropDownSmallYearMonthState extends State<DropDownSmallYearMonth> {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
+    return DropDownSmallButton(
+      icon: Icons.calendar_month,
+      label: value ?? widget.labelText,
+      onPressed: () {
         final theme = Theme.of(context);
         final primaryColor = theme.colorScheme.primary;
         showMonthPicker(
@@ -56,18 +58,7 @@ class _DropDownSmallYearMonthState extends State<DropDownSmallYearMonth> {
           }
         });
       },
-      child: AbsorbPointer(
-        child: DropDownSmall(
-          key: ValueKey(value),
-          icon: Icons.calendar_month,
-          labelText: widget.labelText,
-          initialValue: value,
-          itemAsString: (_) => value ?? '',
-          items: [value],
-          onClear: value != null ? widget.onClear : null,
-          onChanged: (_) {},
-        ),
-      ),
+      onClear: value != null ? widget.onClear : null,
     );
   }
 }
