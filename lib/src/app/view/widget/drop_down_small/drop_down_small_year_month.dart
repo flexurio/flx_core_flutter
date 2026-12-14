@@ -9,6 +9,7 @@ class DropDownSmallYearMonth extends StatefulWidget {
     required this.onChanged,
     this.initialValue,
     this.maxDate,
+    this.onClear,
     super.key,
   });
 
@@ -16,6 +17,7 @@ class DropDownSmallYearMonth extends StatefulWidget {
   final DateTime? initialValue;
   final DateTime? maxDate;
   final void Function(DateTime date) onChanged;
+  final VoidCallback? onClear;
 
   @override
   State<DropDownSmallYearMonth> createState() => _DropDownSmallYearMonthState();
@@ -62,6 +64,7 @@ class _DropDownSmallYearMonthState extends State<DropDownSmallYearMonth> {
           initialValue: value,
           itemAsString: (_) => value ?? '',
           items: [value],
+          onClear: value != null ? widget.onClear : null,
           onChanged: (_) {},
         ),
       ),
@@ -75,6 +78,7 @@ class DropDownSmallDate extends StatefulWidget {
     required this.onChanged,
     this.initialValue,
     this.maxDate,
+    this.onClear,
     super.key,
   });
 
@@ -82,6 +86,7 @@ class DropDownSmallDate extends StatefulWidget {
   final DateTime? initialValue;
   final DateTime? maxDate;
   final void Function(DateTime date) onChanged;
+  final VoidCallback? onClear;
 
   @override
   State<DropDownSmallDate> createState() => _DropDownSmallDateState();
@@ -145,6 +150,7 @@ class _DropDownSmallDateState extends State<DropDownSmallDate> {
           initialValue: value,
           itemAsString: (_) => value ?? '',
           items: [value ?? ''],
+          onClear: value != null ? widget.onClear : null,
           onChanged: (_) {},
         ),
       ),
