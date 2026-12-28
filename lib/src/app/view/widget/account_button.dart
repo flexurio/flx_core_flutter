@@ -77,45 +77,12 @@ class AccountButton extends StatelessWidget {
             ),
           );
         },
-        child: _UserAvatarImage(
-          avatarUrl: avatarUrl,
-          size: 40,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(30),
+          child: Image.asset(
+            'asset/image/avatar.png',
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _UserAvatarImage extends StatelessWidget {
-  const _UserAvatarImage({
-    required this.size,
-    this.avatarUrl,
-  });
-
-  final String? avatarUrl;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = avatarUrl?.trim() ?? '';
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size / 2),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: url.isNotEmpty
-            ? Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Image.asset(
-                  'asset/image/avatar.png',
-                  fit: BoxFit.cover,
-                ),
-              )
-            : Image.asset(
-                'asset/image/avatar.png',
-                fit: BoxFit.cover,
-              ),
       ),
     );
   }
@@ -172,9 +139,12 @@ class AvatarNameEmail extends StatelessWidget {
                     ),
                   );
                 },
-          child: _UserAvatarImage(
-            avatarUrl: avatarUrl,
-            size: avatarWidth,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(avatarWidth / 2),
+            child: SizedBox(
+              width: avatarWidth,
+              child: Image.asset('asset/image/avatar.png'),
+            ),
           ),
         ),
         const Gap(24),
