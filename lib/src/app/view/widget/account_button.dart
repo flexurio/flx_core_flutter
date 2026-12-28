@@ -21,7 +21,7 @@ class AccountButton extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? avatarUrl;
-  final VoidCallback? onProfileTap;
+  final void Function(BuildContext context)? onProfileTap;
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool withAppearance;
@@ -35,7 +35,7 @@ class AccountButton extends StatelessWidget {
     required void Function() onLogout,
     required void Function(BuildContext context) onChangePassword,
     String? avatarUrl,
-    VoidCallback? onProfileTap,
+    void Function(BuildContext context)? onProfileTap,
     bool withAppearance = false,
     bool showChangePassword = true,
     VoidCallback? onUpdateWeb,
@@ -108,7 +108,7 @@ class AvatarNameEmail extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? avatarUrl;
-  final VoidCallback? onProfileTap;
+  final void Function(BuildContext context)? onProfileTap;
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool isOnPop;
@@ -189,7 +189,7 @@ class _PopUpDialogProfile extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? avatarUrl;
-  final VoidCallback? onProfileTap;
+  final void Function(BuildContext context)? onProfileTap;
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool withAppearance;
@@ -231,8 +231,9 @@ class _PopUpDialogProfile extends StatelessWidget {
             icon: const Icon(Icons.account_box),
             label: 'Profile',
             onTap: () {
+              final hostContext = Navigator.of(context).context;
               Navigator.pop(context);
-              onProfileTap!();
+              onProfileTap!(hostContext);
             },
           ),
         ],

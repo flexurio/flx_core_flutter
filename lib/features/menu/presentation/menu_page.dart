@@ -45,7 +45,7 @@ class MenuPage extends StatefulWidget {
   final String userName;
   final String userSubtitle;
   final String? accountAvatarUrl;
-  final VoidCallback? onProfileTap;
+  final void Function(BuildContext context)? onProfileTap;
   final String? logoUrl;
   final String? logoNamed;
   final void Function() onLogout;
@@ -98,7 +98,7 @@ class MenuPage extends StatefulWidget {
     bool showOnlyMenuTab = false,
     VoidCallback? onUpdateWeb,
     String? accountAvatarUrl,
-    VoidCallback? onProfileTap,
+    void Function(BuildContext context)? onProfileTap,
   }) {
     customWelcomePage = welcomePage;
     tableSearchMode = searchMode;

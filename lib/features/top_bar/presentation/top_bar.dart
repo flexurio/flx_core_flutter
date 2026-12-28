@@ -34,7 +34,7 @@ class TopBar extends StatelessWidget {
   final String accountName;
   final String accountSubtitle;
   final String? accountAvatarUrl;
-  final VoidCallback? onProfileTap;
+  final void Function(BuildContext context)? onProfileTap;
   final List<Menu1> menu;
   final List<String> accountPermission;
   final String? logoNamedUrl;
