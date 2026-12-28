@@ -1,4 +1,4 @@
-import 'package:excel/excel.dart';
+import 'package:excel_plus/excel_plus.dart';
 import 'package:flx_core_flutter/src/app/util/group_by.dart';
 import 'package:flx_core_flutter/src/app/util/pdf.dart';
 
@@ -98,8 +98,7 @@ class SimpleExcelExporter<T> {
       currentRow++;
 
       if (group2 != null) {
-        final grouped2 = groupBy<T>(items1, group2!);
-        grouped2.forEach((key2, items2) {
+        groupBy<T>(items1, group2!).forEach((key2, items2) {
           _sheet.cell(
             CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow),
           )

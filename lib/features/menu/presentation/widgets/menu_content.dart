@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flx_core_flutter/flx_core_flutter.dart';
 import 'package:screen_identifier/screen_identifier.dart';
@@ -81,12 +81,11 @@ class MenuContent extends StatelessWidget {
                                   top: 0,
                                   right: 0,
                                   left: 0,
-                                  child:
-                                      showConnectionStatus
-                                          ? const ConnectionStatusIndicator(
-                                            autoHide: true,
-                                          )
-                                          : const OfflineIndicator(),
+                                  child: showConnectionStatus
+                                      ? const ConnectionStatusIndicator(
+                                          autoHide: true,
+                                        )
+                                      : const OfflineIndicator(),
                                 ),
                               ],
                             ),
