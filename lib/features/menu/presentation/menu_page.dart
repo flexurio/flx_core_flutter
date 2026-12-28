@@ -34,6 +34,8 @@ class MenuPage extends StatefulWidget {
     this.showSearchShortcut = false,
     this.showOnlyMenuTab = false,
     this.onUpdateWeb,
+    this.accountAvatarUrl,
+    this.onProfileTap,
   });
 
   final List<Widget> Function(BuildContext context, String query) searchData;
@@ -42,6 +44,8 @@ class MenuPage extends StatefulWidget {
   final List<String> accountPermissions;
   final String userName;
   final String userSubtitle;
+  final String? accountAvatarUrl;
+  final VoidCallback? onProfileTap;
   final String? logoUrl;
   final String? logoNamed;
   final void Function() onLogout;
@@ -93,6 +97,8 @@ class MenuPage extends StatefulWidget {
     bool showSearchShortcut = false,
     bool showOnlyMenuTab = false,
     VoidCallback? onUpdateWeb,
+    String? accountAvatarUrl,
+    VoidCallback? onProfileTap,
   }) {
     customWelcomePage = welcomePage;
     tableSearchMode = searchMode;
@@ -131,6 +137,8 @@ class MenuPage extends StatefulWidget {
         showSearchShortcut: showSearchShortcut,
         showOnlyMenuTab: showOnlyMenuTab,
         onUpdateWeb: onUpdateWeb,
+        accountAvatarUrl: accountAvatarUrl,
+        onProfileTap: onProfileTap,
       ),
     );
   }
@@ -290,6 +298,8 @@ class _MenuPageState extends State<MenuPage> {
       menu: widget.menu,
       accountName: widget.userName,
       accountSubtitle: widget.userSubtitle,
+      accountAvatarUrl: widget.accountAvatarUrl,
+      onProfileTap: widget.onProfileTap,
       accountPermission: widget.accountPermissions,
       onLogout: widget.onLogout,
       onChangePassword: widget.onChangePassword,

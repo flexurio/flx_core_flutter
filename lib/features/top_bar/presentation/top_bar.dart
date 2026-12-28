@@ -16,6 +16,8 @@ class TopBar extends StatelessWidget {
     required this.onChangePassword,
     required this.searchData,
     required this.logoNamedUrl,
+    this.accountAvatarUrl,
+    this.onProfileTap,
     this.logoUrl,
     this.isTopBarNav = false,
     this.placeholderMenuList,
@@ -31,6 +33,8 @@ class TopBar extends StatelessWidget {
   final List<Widget> Function(BuildContext context, String query) searchData;
   final String accountName;
   final String accountSubtitle;
+  final String? accountAvatarUrl;
+  final VoidCallback? onProfileTap;
   final List<Menu1> menu;
   final List<String> accountPermission;
   final String? logoNamedUrl;
@@ -70,6 +74,8 @@ class TopBar extends StatelessWidget {
                   onChangePassword: onChangePassword,
                   title: accountName,
                   subtitle: accountSubtitle,
+                  avatarUrl: accountAvatarUrl,
+                  onProfileTap: onProfileTap,
                   onLogout: onLogout,
                   withAppearance: withAppearance,
                   showChangePassword: showChangePassword,
@@ -168,6 +174,8 @@ class TopBar extends StatelessWidget {
       padding: 0,
       title: accountName,
       subtitle: accountSubtitle,
+      avatarUrl: accountAvatarUrl,
+      onProfileTap: onProfileTap,
       onLogout: onLogout,
       withAppearance: withAppearance,
       showChangePassword: showChangePassword,
@@ -199,6 +207,8 @@ class TopBar extends StatelessWidget {
         avatarWidth: 50,
         title: accountName,
         subtitle: accountSubtitle,
+        avatarUrl: accountAvatarUrl,
+        onProfileTap: onProfileTap,
         withAppearance: withAppearance,
         showChangePassword: showChangePassword,
         onUpdateWeb: onUpdateWeb,
