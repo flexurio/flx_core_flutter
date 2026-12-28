@@ -104,6 +104,7 @@ class MenuPage extends StatefulWidget {
         ),
         BlocProvider(create: (_) => MenuCollapseBloc()),
         BlocProvider.value(value: SidebarMenuDisplayBloc.instance),
+        BlocProvider.value(value: SidebarPositionBloc.instance),
       ],
       child: MenuPage._(
         menu,
@@ -148,16 +149,49 @@ class _MenuPageState extends State<MenuPage> {
   }
 
   Widget _buildContent(ScreenIdentifier screenIdentifier) {
-    return Stack(
-      children: [
-        MenuContent(
-          appName: widget.appName,
-          showConnectionStatus: widget.showConnectionStatus,
-        ),
-        _buildTopBar(),
-        _buildSideNav(screenIdentifier),
-        const Align(alignment: Alignment.bottomRight, child: VersionInfo()),
-      ],
+    return BlocListener<MenuBloc, MenuState>(
+      bloc: MenuBloc.instance,
+      listener: (context, state) {
+        if (state.triggerCloseDrawer) {
+          _scaffoldKey.currentState?.closeDrawer();
+        }
+      },
+      child: BlocBuilder<SidebarPositionBloc, SidebarPosition>(
+        bloc: SidebarPositionBloc.instance,
+        builder: (context, sidebarPosition) {
+          final isTopBar = sidebarPosition.isTopBar;
+          return Stack(
+            children: [
+              MenuContent(
+                appName: widget.appName,
+                showConnectionStatus: widget.showConnectionStatus,
+              ),
+              _buildTopBar(isTopBarNav: isTopBar),
+              if (isTopBar)
+                Positioned(
+                  top: topBarHeight,
+                  left: 0,
+                  right: 0,
+                  child: Visibility(
+                    visible: screenIdentifier.conditions(sm: false, md: true),
+                    child: MenuTopNav(
+                      menu: widget.menu,
+                      accountPermission: widget.accountPermissions,
+                      bypassPermission: widget.bypassPermission,
+                      showMenuName: widget.showMenuName,
+                    ),
+                  ),
+                )
+              else
+                _buildSideNav(screenIdentifier),
+              const Align(
+                alignment: Alignment.bottomRight,
+                child: VersionInfo(),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -194,7 +228,9 @@ class _MenuPageState extends State<MenuPage> {
           ),
           MenuCollapseIntent: CallbackAction(
             onInvoke: (i) {
-              collapse.add(!collapse.state);
+              if (SidebarPositionBloc.instance.state.isSidebar) {
+                collapse.add(!collapse.state);
+              }
               return null;
             },
           ),
@@ -229,33 +265,27 @@ class _MenuPageState extends State<MenuPage> {
   }
 
   Widget _buildSideNav(ScreenIdentifier screenIdentifier) {
-    return BlocListener<MenuBloc, MenuState>(
-      bloc: MenuBloc.instance,
-      listener: (context, state) {
-        if (state.triggerCloseDrawer) {
-          _scaffoldKey.currentState?.closeDrawer();
-        }
-      },
-      child: Visibility(
-        visible: screenIdentifier.conditions(sm: false, md: true),
-        child: MenuSideNav(
-          logoNamedUrl: widget.logoNamed,
-          logoUrl: widget.logoUrl,
-          menu: widget.menu,
-          accountPermission: widget.accountPermissions,
-          showMenuName: widget.showMenuName,
-          drawerTriggered: () {
-            _scaffoldKey.currentState?.openDrawer();
-          },
-          bypassPermission: widget.bypassPermission,
-        ),
+    return Visibility(
+      visible: screenIdentifier.conditions(sm: false, md: true),
+      child: MenuSideNav(
+        logoNamedUrl: widget.logoNamed,
+        logoUrl: widget.logoUrl,
+        menu: widget.menu,
+        accountPermission: widget.accountPermissions,
+        showMenuName: widget.showMenuName,
+        drawerTriggered: () {
+          _scaffoldKey.currentState?.openDrawer();
+        },
+        bypassPermission: widget.bypassPermission,
       ),
     );
   }
 
-  TopBar _buildTopBar() {
+  TopBar _buildTopBar({bool isTopBarNav = false}) {
     return TopBar(
       logoNamedUrl: widget.logoNamed,
+      logoUrl: widget.logoUrl,
+      isTopBarNav: isTopBarNav,
       searchData: widget.searchData,
       menu: widget.menu,
       accountName: widget.userName,
