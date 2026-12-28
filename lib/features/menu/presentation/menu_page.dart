@@ -34,6 +34,8 @@ class MenuPage extends StatefulWidget {
     this.showSearchShortcut = false,
     this.showOnlyMenuTab = false,
     this.onUpdateWeb,
+    this.accountAvatarUrl,
+    this.onProfileTap,
   });
 
   final List<Widget> Function(BuildContext context, String query) searchData;
@@ -42,6 +44,8 @@ class MenuPage extends StatefulWidget {
   final List<String> accountPermissions;
   final String userName;
   final String userSubtitle;
+  final String? accountAvatarUrl;
+  final void Function(BuildContext context)? onProfileTap;
   final String? logoUrl;
   final String? logoNamed;
   final void Function() onLogout;
@@ -93,6 +97,8 @@ class MenuPage extends StatefulWidget {
     bool showSearchShortcut = false,
     bool showOnlyMenuTab = false,
     VoidCallback? onUpdateWeb,
+    String? accountAvatarUrl,
+    void Function(BuildContext context)? onProfileTap,
   }) {
     customWelcomePage = welcomePage;
     tableSearchMode = searchMode;
@@ -104,6 +110,7 @@ class MenuPage extends StatefulWidget {
         ),
         BlocProvider(create: (_) => MenuCollapseBloc()),
         BlocProvider.value(value: SidebarMenuDisplayBloc.instance),
+        BlocProvider.value(value: SidebarPositionBloc.instance),
       ],
       child: MenuPage._(
         menu,
@@ -130,6 +137,8 @@ class MenuPage extends StatefulWidget {
         showSearchShortcut: showSearchShortcut,
         showOnlyMenuTab: showOnlyMenuTab,
         onUpdateWeb: onUpdateWeb,
+        accountAvatarUrl: accountAvatarUrl,
+        onProfileTap: onProfileTap,
       ),
     );
   }
@@ -148,16 +157,49 @@ class _MenuPageState extends State<MenuPage> {
   }
 
   Widget _buildContent(ScreenIdentifier screenIdentifier) {
-    return Stack(
-      children: [
-        MenuContent(
-          appName: widget.appName,
-          showConnectionStatus: widget.showConnectionStatus,
-        ),
-        _buildTopBar(),
-        _buildSideNav(screenIdentifier),
-        const Align(alignment: Alignment.bottomRight, child: VersionInfo()),
-      ],
+    return BlocListener<MenuBloc, MenuState>(
+      bloc: MenuBloc.instance,
+      listener: (context, state) {
+        if (state.triggerCloseDrawer) {
+          _scaffoldKey.currentState?.closeDrawer();
+        }
+      },
+      child: BlocBuilder<SidebarPositionBloc, SidebarPosition>(
+        bloc: SidebarPositionBloc.instance,
+        builder: (context, sidebarPosition) {
+          final isTopBar = sidebarPosition.isTopBar;
+          return Stack(
+            children: [
+              MenuContent(
+                appName: widget.appName,
+                showConnectionStatus: widget.showConnectionStatus,
+              ),
+              _buildTopBar(isTopBarNav: isTopBar),
+              if (isTopBar)
+                Positioned(
+                  top: topBarHeight,
+                  left: 0,
+                  right: 0,
+                  child: Visibility(
+                    visible: screenIdentifier.conditions(sm: false, md: true),
+                    child: MenuTopNav(
+                      menu: widget.menu,
+                      accountPermission: widget.accountPermissions,
+                      bypassPermission: widget.bypassPermission,
+                      showMenuName: widget.showMenuName,
+                    ),
+                  ),
+                )
+              else
+                _buildSideNav(screenIdentifier),
+              const Align(
+                alignment: Alignment.bottomRight,
+                child: VersionInfo(),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -194,7 +236,9 @@ class _MenuPageState extends State<MenuPage> {
           ),
           MenuCollapseIntent: CallbackAction(
             onInvoke: (i) {
-              collapse.add(!collapse.state);
+              if (SidebarPositionBloc.instance.state.isSidebar) {
+                collapse.add(!collapse.state);
+              }
               return null;
             },
           ),
@@ -229,37 +273,33 @@ class _MenuPageState extends State<MenuPage> {
   }
 
   Widget _buildSideNav(ScreenIdentifier screenIdentifier) {
-    return BlocListener<MenuBloc, MenuState>(
-      bloc: MenuBloc.instance,
-      listener: (context, state) {
-        if (state.triggerCloseDrawer) {
-          _scaffoldKey.currentState?.closeDrawer();
-        }
-      },
-      child: Visibility(
-        visible: screenIdentifier.conditions(sm: false, md: true),
-        child: MenuSideNav(
-          logoNamedUrl: widget.logoNamed,
-          logoUrl: widget.logoUrl,
-          menu: widget.menu,
-          accountPermission: widget.accountPermissions,
-          showMenuName: widget.showMenuName,
-          drawerTriggered: () {
-            _scaffoldKey.currentState?.openDrawer();
-          },
-          bypassPermission: widget.bypassPermission,
-        ),
+    return Visibility(
+      visible: screenIdentifier.conditions(sm: false, md: true),
+      child: MenuSideNav(
+        logoNamedUrl: widget.logoNamed,
+        logoUrl: widget.logoUrl,
+        menu: widget.menu,
+        accountPermission: widget.accountPermissions,
+        showMenuName: widget.showMenuName,
+        drawerTriggered: () {
+          _scaffoldKey.currentState?.openDrawer();
+        },
+        bypassPermission: widget.bypassPermission,
       ),
     );
   }
 
-  TopBar _buildTopBar() {
+  TopBar _buildTopBar({bool isTopBarNav = false}) {
     return TopBar(
       logoNamedUrl: widget.logoNamed,
+      logoUrl: widget.logoUrl,
+      isTopBarNav: isTopBarNav,
       searchData: widget.searchData,
       menu: widget.menu,
       accountName: widget.userName,
       accountSubtitle: widget.userSubtitle,
+      accountAvatarUrl: widget.accountAvatarUrl,
+      onProfileTap: widget.onProfileTap,
       accountPermission: widget.accountPermissions,
       onLogout: widget.onLogout,
       onChangePassword: widget.onChangePassword,

@@ -16,6 +16,10 @@ class TopBar extends StatelessWidget {
     required this.onChangePassword,
     required this.searchData,
     required this.logoNamedUrl,
+    this.accountAvatarUrl,
+    this.onProfileTap,
+    this.logoUrl,
+    this.isTopBarNav = false,
     this.placeholderMenuList,
     this.withAppearance = false,
     this.showChangePassword = true,
@@ -29,9 +33,13 @@ class TopBar extends StatelessWidget {
   final List<Widget> Function(BuildContext context, String query) searchData;
   final String accountName;
   final String accountSubtitle;
+  final String? accountAvatarUrl;
+  final void Function(BuildContext context)? onProfileTap;
   final List<Menu1> menu;
   final List<String> accountPermission;
   final String? logoNamedUrl;
+  final String? logoUrl;
+  final bool isTopBarNav;
   final void Function() onLogout;
   final void Function() drawerTriggered;
   final void Function(BuildContext context) onChangePassword;
@@ -66,6 +74,8 @@ class TopBar extends StatelessWidget {
                   onChangePassword: onChangePassword,
                   title: accountName,
                   subtitle: accountSubtitle,
+                  avatarUrl: accountAvatarUrl,
+                  onProfileTap: onProfileTap,
                   onLogout: onLogout,
                   withAppearance: withAppearance,
                   showChangePassword: showChangePassword,
@@ -82,7 +92,7 @@ class TopBar extends StatelessWidget {
 
   Widget _buildLargeTopBar(ThemeData theme) {
     return Container(
-      height: 80,
+      height: topBarHeight,
       color: theme.cardColor,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -91,13 +101,22 @@ class TopBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            BlocBuilder<MenuCollapseBloc, bool>(
-              builder: (context, state) {
-                return SizedBox(
-                  width: state ? sideNavWidthCollapsed : sideNavWidth,
-                );
-              },
-            ),
+            if (isTopBarNav) ...[
+              LogoNamed(
+                logoUrl: logoUrl,
+                logoNamedUrl: logoNamedUrl,
+                height: 36,
+                padding: EdgeInsets.zero,
+              ),
+              const Gap(24),
+            ] else
+              BlocBuilder<MenuCollapseBloc, bool>(
+                builder: (context, state) {
+                  return SizedBox(
+                    width: state ? sideNavWidthCollapsed : sideNavWidth,
+                  );
+                },
+              ),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,6 +174,8 @@ class TopBar extends StatelessWidget {
       padding: 0,
       title: accountName,
       subtitle: accountSubtitle,
+      avatarUrl: accountAvatarUrl,
+      onProfileTap: onProfileTap,
       onLogout: onLogout,
       withAppearance: withAppearance,
       showChangePassword: showChangePassword,
@@ -186,6 +207,8 @@ class TopBar extends StatelessWidget {
         avatarWidth: 50,
         title: accountName,
         subtitle: accountSubtitle,
+        avatarUrl: accountAvatarUrl,
+        onProfileTap: onProfileTap,
         withAppearance: withAppearance,
         showChangePassword: showChangePassword,
         onUpdateWeb: onUpdateWeb,

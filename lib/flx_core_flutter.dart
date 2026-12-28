@@ -7,6 +7,8 @@ export 'features/menu/domain/menu.dart';
 export 'features/menu/presentation/menu_page.dart';
 export 'features/sidebar/application/menu_collapse/menu_collapse.dart';
 export 'features/sidebar/application/sidebar_menu_display/sidebar_menu_display.dart';
+export 'features/sidebar/application/sidebar_position/sidebar_position.dart';
+export 'features/sidebar/presentation/menu_top_nav.dart';
 export 'features/top_bar/presentation/top_bar.dart';
 export 'features/yuhu_table/presentation/table_column.dart';
 export 'features/yuhu_table/presentation/yuhu_table.dart';

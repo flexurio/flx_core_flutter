@@ -10,6 +10,8 @@ class AccountButton extends StatelessWidget {
     required this.onChangePassword,
     this.withAppearance = false,
     this.showChangePassword = true,
+    this.avatarUrl,
+    this.onProfileTap,
     super.key,
     this.padding,
     this.onUpdateWeb,
@@ -18,6 +20,8 @@ class AccountButton extends StatelessWidget {
   final double? padding;
   final String title;
   final String subtitle;
+  final String? avatarUrl;
+  final void Function(BuildContext context)? onProfileTap;
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool withAppearance;
@@ -30,6 +34,8 @@ class AccountButton extends StatelessWidget {
     required String subtitle,
     required void Function() onLogout,
     required void Function(BuildContext context) onChangePassword,
+    String? avatarUrl,
+    void Function(BuildContext context)? onProfileTap,
     bool withAppearance = false,
     bool showChangePassword = true,
     VoidCallback? onUpdateWeb,
@@ -41,6 +47,8 @@ class AccountButton extends StatelessWidget {
         subtitle,
         onLogout,
         onChangePassword,
+        avatarUrl: avatarUrl,
+        onProfileTap: onProfileTap,
         withAppearance: withAppearance,
         showChangePassword: showChangePassword,
         onUpdateWeb: onUpdateWeb,
@@ -61,6 +69,8 @@ class AccountButton extends StatelessWidget {
               subtitle,
               onLogout,
               onChangePassword,
+              avatarUrl: avatarUrl,
+              onProfileTap: onProfileTap,
               withAppearance: withAppearance,
               showChangePassword: showChangePassword,
               onUpdateWeb: onUpdateWeb,
@@ -86,6 +96,8 @@ class AvatarNameEmail extends StatelessWidget {
     required this.onChangePassword,
     required this.isOnPop,
     this.avatarWidth = 70,
+    this.avatarUrl,
+    this.onProfileTap,
     this.withAppearance = false,
     this.showChangePassword = true,
     this.onUpdateWeb,
@@ -95,6 +107,8 @@ class AvatarNameEmail extends StatelessWidget {
   final double avatarWidth;
   final String title;
   final String subtitle;
+  final String? avatarUrl;
+  final void Function(BuildContext context)? onProfileTap;
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool isOnPop;
@@ -117,6 +131,8 @@ class AvatarNameEmail extends StatelessWidget {
                       subtitle,
                       onLogout,
                       onChangePassword,
+                      avatarUrl: avatarUrl,
+                      onProfileTap: onProfileTap,
                       withAppearance: withAppearance,
                       showChangePassword: showChangePassword,
                       onUpdateWeb: onUpdateWeb,
@@ -163,6 +179,8 @@ class _PopUpDialogProfile extends StatelessWidget {
     this.subtitle,
     this.onLogout,
     this.onChangePassword, {
+    this.avatarUrl,
+    this.onProfileTap,
     this.withAppearance = false,
     this.showChangePassword = true,
     this.onUpdateWeb,
@@ -170,6 +188,8 @@ class _PopUpDialogProfile extends StatelessWidget {
 
   final String title;
   final String subtitle;
+  final String? avatarUrl;
+  final void Function(BuildContext context)? onProfileTap;
   final void Function() onLogout;
   final void Function(BuildContext context) onChangePassword;
   final bool withAppearance;
@@ -196,19 +216,27 @@ class _PopUpDialogProfile extends StatelessWidget {
             onChangePassword: onChangePassword,
             title: title,
             subtitle: subtitle,
+            avatarUrl: avatarUrl,
+            onProfileTap: onProfileTap,
             withAppearance: withAppearance,
             showChangePassword: showChangePassword,
             onUpdateWeb: onUpdateWeb,
           ),
         ),
         const Gap(12),
-        const Divider(height: 0),
-        _ListMenu(
-          color: Colors.orange,
-          icon: const Icon(Icons.account_box),
-          label: 'Profile',
-          onTap: () {},
-        ),
+        if (onProfileTap != null) ...[
+          const Divider(height: 0),
+          _ListMenu(
+            color: Colors.orange,
+            icon: const Icon(Icons.account_box),
+            label: 'Profile',
+            onTap: () {
+              final hostContext = Navigator.of(context).context;
+              Navigator.pop(context);
+              onProfileTap!(hostContext);
+            },
+          ),
+        ],
         if (withAppearance) ...[
           const Divider(height: 0),
           _ListMenu(

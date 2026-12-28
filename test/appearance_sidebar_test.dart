@@ -31,6 +31,7 @@ void main() {
     fakeStorage = FakeStorage();
     HydratedBloc.storage = fakeStorage;
     SidebarMenuDisplayBloc.instance = SidebarMenuDisplayBloc();
+    SidebarPositionBloc.instance = SidebarPositionBloc();
   });
 
   final sampleMenu1 = Menu1(
@@ -259,6 +260,226 @@ void main() {
         SidebarMenuDisplayBloc.instance.state,
         SidebarMenuDisplay.iconsOnly,
       );
+    });
+
+    testWidgets(
+        'Appearance dialog allows changing sidebar position to top bar',
+        (tester) async {
+      SidebarPositionBloc.instance = SidebarPositionBloc();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showAppearanceDialog(context: context),
+                child: const Text('Open Appearance'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open Appearance'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sidebar Position'), findsOneWidget);
+      expect(find.text('Sidebar'), findsOneWidget);
+
+      // Tap trigger bar to expand position options
+      await tester.tap(find.text('Sidebar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Top Bar'), findsOneWidget);
+      expect(find.text('Sidebar'), findsNWidgets(2));
+
+      // Select Top Bar
+      await tester.ensureVisible(find.text('Top Bar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Top Bar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Top Bar'), findsNWidgets(2));
+
+      // Save
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(
+        SidebarPositionBloc.instance.state,
+        SidebarPosition.topBar,
+      );
+    });
+  });
+
+  group('SidebarPosition & Bloc Unit Tests', () {
+    test('default position is sidebar', () {
+      final bloc = SidebarPositionBloc();
+      expect(bloc.state, SidebarPosition.sidebar);
+      expect(bloc.state.isSidebar, isTrue);
+      expect(bloc.state.isTopBar, isFalse);
+      expect(bloc.state.label, 'Sidebar');
+    });
+
+    test('can switch to topBar', () {
+      final bloc = SidebarPositionBloc()..emit(SidebarPosition.topBar);
+      expect(bloc.state, SidebarPosition.topBar);
+      expect(bloc.state.isTopBar, isTrue);
+      expect(bloc.state.isSidebar, isFalse);
+      expect(bloc.state.label, 'Top Bar');
+    });
+
+    test('toJson and fromJson work correctly with safe fallback', () {
+      final bloc = SidebarPositionBloc();
+      final jsonTopBar = bloc.toJson(SidebarPosition.topBar);
+      expect(jsonTopBar, {'value': 'topBar'});
+      expect(bloc.fromJson(jsonTopBar!), SidebarPosition.topBar);
+
+      final jsonSidebar = bloc.toJson(SidebarPosition.sidebar);
+      expect(jsonSidebar, {'value': 'sidebar'});
+      expect(bloc.fromJson(jsonSidebar!), SidebarPosition.sidebar);
+
+      expect(bloc.fromJson({'value': 'unknown'}), SidebarPosition.sidebar);
+      expect(bloc.fromJson({}), SidebarPosition.sidebar);
+    });
+  });
+
+  group('MenuTopNav Widget Tests', () {
+    testWidgets(
+      'renders Menu1 items, opens sidebar-style dropdown with Menu2 icons '
+      'and Menu3 submenus, supports collapse/expand, and selects Menu3',
+      (tester) async {
+        MenuBloc.instance = MenuBloc();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MenuTopNav(
+                menu: [sampleMenu1],
+                accountPermission: const [],
+                bypassPermission: true,
+              ),
+            ),
+          ),
+        );
+
+        expect(find.byIcon(Icons.dashboard), findsOneWidget);
+        expect(find.text('TRANSAKSI'), findsOneWidget);
+        expect(find.text('Dashboard'), findsNothing);
+        expect(find.text('Overview'), findsNothing);
+
+        // Open Menu1 dropdown
+        await tester.tap(find.text('TRANSAKSI'));
+        await tester.pumpAndSettle();
+
+        // Both Menu2 sections (with icons) and Menu3 submenus are visible
+        expect(find.text('Dashboard'), findsOneWidget);
+        expect(find.text('Purchasing'), findsOneWidget);
+        expect(find.text('Overview'), findsOneWidget);
+        expect(find.text('Order'), findsOneWidget);
+        expect(find.byIcon(Icons.shopping_cart), findsOneWidget);
+
+        // Collapse Dashboard section inside dropdown
+        await tester.tap(find.text('Dashboard'));
+        await tester.pumpAndSettle();
+        expect(find.text('Overview'), findsNothing);
+        expect(find.text('Order'), findsOneWidget);
+
+        // Expand Dashboard section again
+        await tester.tap(find.text('Dashboard'));
+        await tester.pumpAndSettle();
+        expect(find.text('Overview'), findsOneWidget);
+
+        // Select Menu3 item and verify dropdown closes
+        await tester.tap(find.text('Overview'));
+        await tester.pumpAndSettle();
+
+        expect(MenuBloc.instance.state.label, 'Overview');
+        expect(MenuBloc.instance.state.menu2Expanded, 'TRANSAKSI#Dashboard');
+        expect(find.text('Overview'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'renders Menu2 directly when Menu1 label is null',
+      (tester) async {
+        MenuBloc.instance = MenuBloc();
+        final unlabeledMenu1 = Menu1(
+          menu: sampleMenu1.menu,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: MenuTopNav(
+                menu: [unlabeledMenu1],
+                accountPermission: const [],
+                bypassPermission: true,
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('Dashboard'), findsOneWidget);
+        expect(find.text('Purchasing'), findsOneWidget);
+      },
+    );
+
+    testWidgets('hides menu labels when showMenuName is false',
+        (tester) async {
+      MenuBloc.instance = MenuBloc();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MenuTopNav(
+              menu: [sampleMenu1],
+              accountPermission: const [],
+              bypassPermission: true,
+              showMenuName: false,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.dashboard), findsOneWidget);
+      expect(find.text('TRANSAKSI'), findsNothing);
+    });
+
+    testWidgets('filters menu items by permission when bypassPermission false',
+        (tester) async {
+      MenuBloc.instance = MenuBloc();
+      final restrictedMenu = Menu1(
+        label: 'ADMIN',
+        menu: [
+          Menu2(
+            icon: Icons.security,
+            label: 'Security',
+            menu: [
+              Menu3(
+                label: 'Roles',
+                home: const SizedBox(),
+                permission: 'admin.roles',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MenuTopNav(
+              menu: [restrictedMenu],
+              accountPermission: const [],
+              bypassPermission: false,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('ADMIN'), findsNothing);
+      expect(find.text('Security'), findsNothing);
     });
   });
 }
