@@ -33,7 +33,8 @@ class Entity extends EntityY {
     subtitleX: 'balance_group',
     iconPath: 'wallet',
   );
-
+  static const profile = Entity(titleX: 'Profile', subtitleX: '', iconPath: '');
+  static const image = Entity(titleX: 'Image', subtitleX: '', iconPath: '');
   static const budgetType =
       Entity(titleX: 'Budget Type', subtitleX: '', iconPath: 'bill');
   static const cashFlow =
@@ -531,18 +532,18 @@ class Entity extends EntityY {
         iconPath: 'manufacturer',
       );
   static const Entity workHour =
-      const Entity(titleX: 'Work Hour', subtitleX: '', iconPath: 'bill');
-  static const Entity materialRetest = const Entity(
+      Entity(titleX: 'Work Hour', subtitleX: '', iconPath: 'bill');
+  static const Entity materialRetest = Entity(
     titleX: 'material_retest',
     subtitleX: 'material_retest',
     iconPath: 'material-retest',
   );
-  static const Entity salesOrderDetail = const Entity(
+  static const Entity salesOrderDetail = Entity(
     titleX: 'Sales Order Detail',
     subtitleX: '',
     iconPath: 'bill',
   );
-  static const Entity assetType = const Entity(
+  static const Entity assetType = Entity(
     titleX: 'Asset Type',
     subtitleX: '',
     iconPath: 'asset-type',

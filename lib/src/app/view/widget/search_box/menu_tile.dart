@@ -9,6 +9,8 @@ class ItemList extends StatelessWidget {
     required this.title,
     required this.icon,
     this.trailing,
+    this.isHovered = false,
+    this.onHover,
     super.key,
   });
 
@@ -18,37 +20,49 @@ class ItemList extends StatelessWidget {
   final String title;
   final Widget icon;
   final Widget? trailing;
+  final bool isHovered;
+  final ValueChanged<bool>? onHover;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 36),
-        leading: IconTheme(
-          data: IconThemeData(
-            size: 14,
-            color: theme.modeCondition(Colors.black54, Colors.white60),
+    return Material(
+      color: isHovered ? theme.hoverColor : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        onHover: onHover,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 4,
+            horizontal: 36,
           ),
-          child: icon,
-        ),
-        title: Row(
-          children: [
-            buildHighlightedText(context, title, query),
-            if (trailing != null)
-              Padding(padding: const EdgeInsets.only(left: 8), child: trailing),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 18),
-              width: 30,
-              child: const Divider(),
+          leading: IconTheme(
+            data: IconThemeData(
+              size: 14,
+              color: theme.modeCondition(Colors.black54, Colors.white60),
             ),
-            Text(
-              group,
-              style: const TextStyle(color: Colors.grey, fontSize: 14),
-              maxLines: 1,
-            ),
-          ],
+            child: icon,
+          ),
+          title: Row(
+            children: [
+              buildHighlightedText(context, title, query),
+              if (trailing != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: trailing,
+                ),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 18),
+                width: 30,
+                child: const Divider(),
+              ),
+              Text(
+                group,
+                style: const TextStyle(color: Colors.grey, fontSize: 14),
+                maxLines: 1,
+              ),
+            ],
+          ),
         ),
       ),
     );

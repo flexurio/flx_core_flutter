@@ -8,6 +8,7 @@ import 'package:flx_core_flutter/features/yuhu_table/presentation/table_column.d
 import 'package:flx_core_flutter/features/yuhu_table/presentation/table_data.dart';
 import 'package:flx_core_flutter/features/yuhu_table/presentation/yuhu_table_header_draggable.dart';
 import 'package:flx_core_flutter/features/yuhu_table/presentation/yuhu_table_section.dart';
+import 'package:flx_core_flutter/src/app/view/widget/data_table/widget/data_table_keyboard_hover.dart';
 import 'package:flx_core_flutter/src/app/view/widget/f_drop_down/f_drop_down_status.dart';
 import 'package:screen_identifier/screen_identifier.dart';
 
@@ -131,6 +132,39 @@ class _YuhuTableState<T> extends State<YuhuTable<T>> {
         }
       });
     }
+    if (_controller.hoveredRowIndex != null &&
+        _controller.hoveredRowIndex! >= _displayRowCount) {
+      _controller.hoveredRowIndex = null;
+    }
+  }
+
+  int get _displayRowCount {
+    final rowsPerPage = widget.rowsPerPage;
+    if (rowsPerPage != null && rowsPerPage > widget.data.length) {
+      return rowsPerPage;
+    }
+    return widget.data.length;
+  }
+
+  void _handleKeyboardHover(int? index) {
+    _controller.hoveredRowIndex = index;
+    if (index == null) return;
+    final scrollController = _controller.vMiddleController;
+    if (!scrollController.hasClients) return;
+
+    final rowTop = index * widget.rowHeight;
+    final rowBottom = rowTop + widget.rowHeight;
+    final position = scrollController.position;
+    final offset = position.pixels;
+    final viewport = position.viewportDimension;
+
+    if (rowTop < offset) {
+      scrollController.jumpTo(rowTop.clamp(0.0, position.maxScrollExtent));
+    } else if (rowBottom > offset + viewport) {
+      scrollController.jumpTo(
+        (rowBottom - viewport).clamp(0.0, position.maxScrollExtent),
+      );
+    }
   }
 
   @override
@@ -198,7 +232,7 @@ class _YuhuTableState<T> extends State<YuhuTable<T>> {
               statusIndicator = const Icon(Icons.error, color: Colors.red);
             }
 
-            return YuhuTableLayout(
+            final tableLayout = YuhuTableLayout(
               startWidth: startWidth,
               endWidth: endWidth,
               actualScrollWidth:
@@ -237,6 +271,13 @@ class _YuhuTableState<T> extends State<YuhuTable<T>> {
                       style: style,
                     )
                   : null,
+            );
+
+            return DataTableKeyboardHover(
+              rowCount: _displayRowCount,
+              hoveredRowIndex: _controller.hoveredRowIndex,
+              onHoveredRowChanged: _handleKeyboardHover,
+              child: tableLayout,
             );
           },
         );

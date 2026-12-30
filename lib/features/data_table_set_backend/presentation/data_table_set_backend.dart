@@ -76,7 +76,7 @@ class DataTableBackend<T> extends StatefulWidget {
     required this.columns,
     required this.actionRight,
     required this.onRefresh,
-    required this.status,
+    required this.status, 
     required this.onChanged,
     this.actionLeft = const [],
     this.freezeFirstColumn = false,

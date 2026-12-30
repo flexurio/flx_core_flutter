@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flx_core_flutter/flx_core_flutter.dart';
 import 'package:flx_core_flutter/src/app/view/widget/search_box/item_search_list.dart';
 import 'package:gap/gap.dart';
@@ -14,6 +15,7 @@ class SearchDialog extends StatefulWidget {
     this.showOnlyMenuTab = false,
     super.key,
   });
+
   final void Function(Menu3, String) onTap;
   final List<Menu1> menu;
   final List<String> permissions;
@@ -27,13 +29,57 @@ class SearchDialog extends StatefulWidget {
 
 class _SearchDialogState extends State<SearchDialog> {
   final _searchController = TextEditingController();
+  final _searchListKey = GlobalKey<ItemSearchListState>();
+  late final FocusNode _searchFocusNode;
 
   @override
   void initState() {
     super.initState();
+    _searchFocusNode = FocusNode(
+      debugLabel: 'SearchDialogInput',
+      onKeyEvent: _handleKeyEvent,
+    );
     _searchController.addListener(() {
       setState(() {});
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+
+    final listState = _searchListKey.currentState;
+    if (listState == null) {
+      return KeyEventResult.ignored;
+    }
+
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      return listState.moveHoverDown()
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      return listState.moveHoverUp()
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      return listState.activateHovered()
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
+    }
+
+    return KeyEventResult.ignored;
   }
 
   @override
@@ -61,6 +107,7 @@ class _SearchDialogState extends State<SearchDialog> {
                 Expanded(
                   child: TextField(
                     controller: _searchController,
+                    focusNode: _searchFocusNode,
                     autofocus: true,
                     style: TextStyle(
                       color: theme.modeCondition(null, Colors.white70),
@@ -80,16 +127,15 @@ class _SearchDialogState extends State<SearchDialog> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(
-              children:
-                  widget.showOnlyMenuTab
-                      ? const [_Tab(label: 'Menu', selected: true)]
-                      : const [
-                        _Tab(label: 'All', selected: true),
-                        Gap(3),
-                        _Tab(label: 'Menu', selected: false),
-                        Gap(3),
-                        _Tab(label: 'Ticket', selected: false),
-                      ],
+              children: widget.showOnlyMenuTab
+                  ? const [_Tab(label: 'Menu', selected: true)]
+                  : const [
+                      _Tab(label: 'All', selected: true),
+                      Gap(3),
+                      _Tab(label: 'Menu', selected: false),
+                      Gap(3),
+                      _Tab(label: 'Ticket', selected: false),
+                    ],
             ),
           ),
           const Divider(),
@@ -97,7 +143,7 @@ class _SearchDialogState extends State<SearchDialog> {
             child: ItemSearchList(
               onTap: widget.onTap,
               query: _searchController.text,
-              key: ValueKey(_searchController.text),
+              key: _searchListKey,
               menu: widget.menu,
               permissions: widget.permissions,
               searchData: widget.searchData,
