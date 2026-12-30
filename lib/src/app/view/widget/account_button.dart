@@ -77,10 +77,15 @@ class AccountButton extends StatelessWidget {
             ),
           );
         },
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: Image.asset(
-            'asset/image/avatar.png',
+        child: ClipOval(
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: _AccountAvatarImage(
+              avatarUrl: avatarUrl,
+              width: 44,
+              height: 44,
+            ),
           ),
         ),
       ),
@@ -139,11 +144,15 @@ class AvatarNameEmail extends StatelessWidget {
                     ),
                   );
                 },
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(avatarWidth / 2),
+          child: ClipOval(
             child: SizedBox(
               width: avatarWidth,
-              child: Image.asset('asset/image/avatar.png'),
+              height: avatarWidth,
+              child: _AccountAvatarImage(
+                avatarUrl: avatarUrl,
+                width: avatarWidth,
+                height: avatarWidth,
+              ),
             ),
           ),
         ),
@@ -169,6 +178,41 @@ class AvatarNameEmail extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _AccountAvatarImage extends StatelessWidget {
+  const _AccountAvatarImage({
+    required this.avatarUrl,
+    this.width,
+    this.height,
+  });
+
+  final String? avatarUrl;
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = avatarUrl?.trim() ?? '';
+    final fallback = Image.asset(
+      'asset/image/avatar.png',
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+    );
+
+    if (url.isEmpty) {
+      return fallback;
+    }
+
+    return Image.network(
+      url,
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => fallback,
     );
   }
 }

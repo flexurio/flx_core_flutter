@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flx_core_flutter/features/yuhu_table/presentation/table_column.dart';
 import 'package:flx_core_flutter/features/yuhu_table/presentation/yuhu_table.dart';
+import 'package:flx_core_flutter/src/app/view/widget/data_table/widget/data_table_keyboard_hover.dart';
 import 'package:flx_core_flutter/src/app/view/widget/f_drop_down.dart';
 
 void main() {
@@ -38,6 +40,7 @@ void main() {
       bool freezeFirstColumn = false,
       bool freezeLastColumn = false,
       Color? Function(Map<String, dynamic>, int)? rowColorBuilder,
+      bool enableKeyboardNavigation = false,
     }) {
       return MaterialApp(
         home: Scaffold(
@@ -54,6 +57,7 @@ void main() {
                 freezeFirstColumn: freezeFirstColumn,
                 freezeLastColumn: freezeLastColumn,
                 rowColorBuilder: rowColorBuilder,
+                enableKeyboardNavigation: enableKeyboardNavigation,
               ),
             ),
           ),
@@ -171,6 +175,94 @@ void main() {
 
       expect(find.text('Alice'), findsOneWidget);
       expect(find.text('Bob'), findsOneWidget);
+    });
+
+    testWidgets('does not wrap with DataTableKeyboardHover by default',
+        (tester) async {
+      await tester.pumpWidget(createTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DataTableKeyboardHover), findsNothing);
+    });
+
+    testWidgets('hovers rows using keyboard arrows when enabled',
+        (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(enableKeyboardNavigation: true),
+      );
+      await tester.pumpAndSettle();
+
+      final keyboardHover = find.byType(DataTableKeyboardHover);
+      expect(keyboardHover, findsOneWidget);
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        isNull,
+      );
+
+      // Tap inside table to focus it
+      await tester.tap(find.text('Alice'));
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        0,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        1,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        0,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        isNull,
+      );
+    });
+
+    testWidgets('resets hovered row index when data shrinks', (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(enableKeyboardNavigation: true),
+      );
+      await tester.pumpAndSettle();
+
+      final keyboardHover = find.byType(DataTableKeyboardHover);
+      await tester.tap(find.text('Alice'));
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        1,
+      );
+
+      await tester.pumpWidget(
+        createTestWidget(
+          data: [testData.first],
+          enableKeyboardNavigation: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        isNull,
+      );
     });
   });
 }
