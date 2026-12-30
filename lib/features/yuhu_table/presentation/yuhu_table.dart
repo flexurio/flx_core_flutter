@@ -35,7 +35,6 @@ class YuhuTable<T> extends StatefulWidget {
     this.defaultSelectAll = false,
     this.initialSelected,
     this.rowColorBuilder,
-    this.enableKeyboardNavigation = false,
   });
 
   final List<T> data;
@@ -58,7 +57,6 @@ class YuhuTable<T> extends StatefulWidget {
   final bool defaultSelectAll;
   final List<T>? initialSelected;
   final Color? Function(T item, int rowIndex)? rowColorBuilder;
-  final bool enableKeyboardNavigation;
 
   @override
   State<YuhuTable<T>> createState() => _YuhuTableState<T>();
@@ -266,10 +264,6 @@ class _YuhuTableState<T> extends State<YuhuTable<T>> {
                     )
                   : null,
             );
-
-            if (!widget.enableKeyboardNavigation) {
-              return tableLayout;
-            }
 
             return DataTableKeyboardHover(
               rowCount: widget.data.length,

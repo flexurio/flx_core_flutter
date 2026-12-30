@@ -86,7 +86,6 @@ class DataTableBackend<T> extends StatefulWidget {
     this.headerColor,
     this.stripedColor,
     this.rowColorBuilder,
-    this.enableKeyboardNavigation = false,
     super.key,
   });
 
@@ -103,7 +102,6 @@ class DataTableBackend<T> extends StatefulWidget {
   final Color? headerColor;
   final Color? stripedColor;
   final Color? Function(T item, int rowIndex)? rowColorBuilder;
-  final bool enableKeyboardNavigation;
 
   /// Jika tidak null -> aktifkan multi-select.
   /// Saat ada terpilih, widget hasil fungsi ini akan ditampilkan
@@ -459,8 +457,6 @@ class _DataTableBackendState<T> extends State<DataTableBackend<T>> {
                           headerColor: widget.headerColor,
                           stripedColor: widget.stripedColor,
                           rowColorBuilder: widget.rowColorBuilder,
-                          enableKeyboardNavigation:
-                              widget.enableKeyboardNavigation,
                         ),
                         if (multipleActionWidget != null)
                           Container(

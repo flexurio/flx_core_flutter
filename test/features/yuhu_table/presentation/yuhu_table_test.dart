@@ -40,7 +40,6 @@ void main() {
       bool freezeFirstColumn = false,
       bool freezeLastColumn = false,
       Color? Function(Map<String, dynamic>, int)? rowColorBuilder,
-      bool enableKeyboardNavigation = false,
     }) {
       return MaterialApp(
         home: Scaffold(
@@ -57,7 +56,6 @@ void main() {
                 freezeFirstColumn: freezeFirstColumn,
                 freezeLastColumn: freezeLastColumn,
                 rowColorBuilder: rowColorBuilder,
-                enableKeyboardNavigation: enableKeyboardNavigation,
               ),
             ),
           ),
@@ -177,19 +175,17 @@ void main() {
       expect(find.text('Bob'), findsOneWidget);
     });
 
-    testWidgets('does not wrap with DataTableKeyboardHover by default',
+    testWidgets('wraps with DataTableKeyboardHover by default',
         (tester) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.byType(DataTableKeyboardHover), findsNothing);
+      expect(find.byType(DataTableKeyboardHover), findsOneWidget);
     });
 
-    testWidgets('hovers rows using keyboard arrows when enabled',
+    testWidgets('hovers rows using keyboard arrows by default',
         (tester) async {
-      await tester.pumpWidget(
-        createTestWidget(enableKeyboardNavigation: true),
-      );
+      await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
       final keyboardHover = find.byType(DataTableKeyboardHover);
@@ -233,9 +229,7 @@ void main() {
     });
 
     testWidgets('resets hovered row index when data shrinks', (tester) async {
-      await tester.pumpWidget(
-        createTestWidget(enableKeyboardNavigation: true),
-      );
+      await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
       final keyboardHover = find.byType(DataTableKeyboardHover);
@@ -254,7 +248,6 @@ void main() {
       await tester.pumpWidget(
         createTestWidget(
           data: [testData.first],
-          enableKeyboardNavigation: true,
         ),
       );
       await tester.pumpAndSettle();
