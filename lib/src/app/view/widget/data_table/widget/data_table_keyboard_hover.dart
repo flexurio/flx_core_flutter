@@ -4,10 +4,14 @@ import 'package:flutter/services.dart';
 /// Reusable wrapper that enables hovering rows in a data table using the
 /// keyboard `ArrowUp`, `ArrowDown`, and `Escape` keys.
 ///
-/// Clicking/tapping anywhere inside [child] requests focus for this widget
+/// When [globalNavigation] is `true` (the default), arrow keys immediately
+/// move the hovered row without needing to click/focus the table first.
+/// Events are ignored while typing in an [EditableText] or when another modal
+/// route (such as a dialog or popup) is open above the table.
+///
+/// Clicking/tapping anywhere inside [child] also requests focus for this widget
 /// (using a translucent [Listener] so inner buttons, checkboxes, and links keep
-/// working normally) and pressing arrow keys updates the hovered row via
-/// [onHoveredRowChanged].
+/// working normally).
 class DataTableKeyboardHover extends StatefulWidget {
   const DataTableKeyboardHover({
     required this.rowCount,
@@ -17,6 +21,7 @@ class DataTableKeyboardHover extends StatefulWidget {
     this.enabled = true,
     this.wrapAround = false,
     this.autofocus = false,
+    this.globalNavigation = true,
     this.focusNode,
     super.key,
   });
@@ -43,6 +48,13 @@ class DataTableKeyboardHover extends StatefulWidget {
   /// Whether this widget should request focus automatically when mounted.
   final bool autofocus;
 
+  /// Whether arrow keys should navigate rows immediately without requiring
+  /// the table to be clicked/focused first.
+  ///
+  /// When enabled, key events are still ignored while an [EditableText] is
+  /// focused or when another modal route is displayed on top of this table.
+  final bool globalNavigation;
+
   /// Optional external [FocusNode] for managing focus from a parent widget.
   final FocusNode? focusNode;
 
@@ -52,6 +64,8 @@ class DataTableKeyboardHover extends StatefulWidget {
 
 class _DataTableKeyboardHoverState extends State<DataTableKeyboardHover> {
   FocusNode? _internalFocusNode;
+  bool _hasHardwareHandler = false;
+  KeyEvent? _lastHandledEvent;
 
   FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode!;
 
@@ -61,6 +75,7 @@ class _DataTableKeyboardHoverState extends State<DataTableKeyboardHover> {
     if (widget.focusNode == null) {
       _internalFocusNode = FocusNode(debugLabel: 'DataTableKeyboardHover');
     }
+    _syncHardwareHandler();
   }
 
   @override
@@ -74,15 +89,88 @@ class _DataTableKeyboardHoverState extends State<DataTableKeyboardHover> {
         _internalFocusNode = FocusNode(debugLabel: 'DataTableKeyboardHover');
       }
     }
+    _syncHardwareHandler();
   }
 
   @override
   void dispose() {
+    _lastHandledEvent = null;
+    _removeHardwareHandler();
     _internalFocusNode?.dispose();
     super.dispose();
   }
 
+  void _syncHardwareHandler() {
+    final shouldListen = widget.enabled && widget.globalNavigation;
+    if (shouldListen && !_hasHardwareHandler) {
+      HardwareKeyboard.instance.addHandler(_handleHardwareKeyEvent);
+      _hasHardwareHandler = true;
+    } else if (!shouldListen && _hasHardwareHandler) {
+      _removeHardwareHandler();
+    }
+  }
+
+  void _removeHardwareHandler() {
+    if (_hasHardwareHandler) {
+      HardwareKeyboard.instance.removeHandler(_handleHardwareKeyEvent);
+      _hasHardwareHandler = false;
+    }
+  }
+
+  bool _isEditableTextFocused() {
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    if (focusContext == null) return false;
+    if (focusContext.widget is EditableText) return true;
+    return focusContext.findAncestorWidgetOfExactType<EditableText>() != null;
+  }
+
+  bool _isCurrentRoute() {
+    if (!mounted) return false;
+    final route = ModalRoute.of(context);
+    return route?.isCurrent ?? true;
+  }
+
+  bool _handleHardwareKeyEvent(KeyEvent event) {
+    _lastHandledEvent = null;
+    if (!widget.enabled || !widget.globalNavigation || widget.rowCount <= 0) {
+      return false;
+    }
+    if (!_isCurrentRoute()) {
+      return false;
+    }
+    if (_isEditableTextFocused()) {
+      return false;
+    }
+    final result = _processKeyEvent(event);
+    if (result == KeyEventResult.handled) {
+      // Prevent _handleKeyEvent from processing the same event a second time
+      // when FocusManager dispatches the key message immediately after this
+      // hardware handler.
+      _lastHandledEvent = event;
+      // Move focus onto the table synchronously so default arrow-key focus
+      // traversal (DirectionalFocusIntent) does not move focus from a toolbar
+      // button (e.g. Refresh) into a search TextField and block further rows.
+      if (!_focusNode.hasFocus) {
+        _focusNode.requestFocus();
+        FocusManager.instance.applyFocusChangesIfNeeded();
+      }
+      return true;
+    }
+    return false;
+  }
+
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (identical(event, _lastHandledEvent)) {
+      _lastHandledEvent = null;
+      return KeyEventResult.handled;
+    }
+    if (_isEditableTextFocused()) {
+      return KeyEventResult.ignored;
+    }
+    return _processKeyEvent(event);
+  }
+
+  KeyEventResult _processKeyEvent(KeyEvent event) {
     if (!widget.enabled || widget.rowCount <= 0) {
       return KeyEventResult.ignored;
     }

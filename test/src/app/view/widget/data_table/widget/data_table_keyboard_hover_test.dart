@@ -12,29 +12,37 @@ void main() {
       bool enabled = true,
       bool wrapAround = false,
       bool autofocus = true,
+      bool globalNavigation = true,
+      Widget? extraChild,
     }) {
       var hovered = initialHovered;
       return MaterialApp(
         home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) {
-              return DataTableKeyboardHover(
-                rowCount: rowCount,
-                hoveredRowIndex: hovered,
-                enabled: enabled,
-                wrapAround: wrapAround,
-                autofocus: autofocus,
-                onHoveredRowChanged: (idx) {
-                  setState(() => hovered = idx);
-                  onChanged(idx);
+          body: Column(
+            children: [
+              if (extraChild != null) extraChild,
+              StatefulBuilder(
+                builder: (context, setState) {
+                  return DataTableKeyboardHover(
+                    rowCount: rowCount,
+                    hoveredRowIndex: hovered,
+                    enabled: enabled,
+                    wrapAround: wrapAround,
+                    autofocus: autofocus,
+                    globalNavigation: globalNavigation,
+                    onHoveredRowChanged: (idx) {
+                      setState(() => hovered = idx);
+                      onChanged(idx);
+                    },
+                    child: SizedBox(
+                      width: 300,
+                      height: 200,
+                      child: Text('hovered:$hovered'),
+                    ),
+                  );
                 },
-                child: SizedBox(
-                  width: 300,
-                  height: 200,
-                  child: Text('hovered:$hovered'),
-                ),
-              );
-            },
+              ),
+            ],
           ),
         ),
       );
@@ -145,12 +153,41 @@ void main() {
       expect(emptyHistory, isEmpty);
     });
 
-    testWidgets('requests focus when tapping inside child', (tester) async {
+    testWidgets(
+        'navigates immediately without tapping table when globalNavigation is '
+        'true', (tester) async {
       final history = <int?>[];
       await tester.pumpWidget(
         buildHarness(
           rowCount: 2,
           autofocus: false,
+          onChanged: history.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history.last, 0);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history.last, 1);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(history.last, isNull);
+    });
+
+    testWidgets(
+        'requests focus when tapping inside child if globalNavigation is false',
+        (tester) async {
+      final history = <int?>[];
+      await tester.pumpWidget(
+        buildHarness(
+          rowCount: 2,
+          autofocus: false,
+          globalNavigation: false,
           onChanged: history.add,
         ),
       );
@@ -166,6 +203,177 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
       expect(history.last, 0);
+    });
+
+    testWidgets('ignores global arrow keys while an EditableText is focused',
+        (tester) async {
+      final history = <int?>[];
+      await tester.pumpWidget(
+        buildHarness(
+          rowCount: 2,
+          autofocus: false,
+          extraChild: const TextField(),
+          onChanged: history.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history, isEmpty);
+    });
+
+    testWidgets('ignores global arrow keys when a modal dialog is open',
+        (tester) async {
+      final history = <int?>[];
+      await tester.pumpWidget(
+        buildHarness(
+          rowCount: 2,
+          autofocus: false,
+          extraChild: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => const AlertDialog(title: Text('Dialog')),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+          onChanged: history.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history, isEmpty);
+    });
+
+    testWidgets(
+        'prevents arrow keys from moving focus from toolbar button into search '
+        'TextField and reaches all rows', (tester) async {
+      final history = <int?>[];
+      final refreshFocusNode = FocusNode(debugLabel: 'Refresh');
+      final searchFocusNode = FocusNode(debugLabel: 'Search');
+      addTearDown(refreshFocusNode.dispose);
+      addTearDown(searchFocusNode.dispose);
+
+      await tester.pumpWidget(
+        buildHarness(
+          rowCount: 5,
+          autofocus: false,
+          extraChild: Column(
+            children: [
+              TextButton(
+                focusNode: refreshFocusNode,
+                onPressed: () {},
+                child: const Text('Refresh'),
+              ),
+              TextField(focusNode: searchFocusNode),
+            ],
+          ),
+          onChanged: history.add,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      refreshFocusNode.requestFocus();
+      await tester.pump();
+      expect(refreshFocusNode.hasFocus, isTrue);
+
+      for (var expected = 0; expected < 5; expected++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        expect(history.last, expected);
+        expect(searchFocusNode.hasFocus, isFalse);
+      }
+
+      // Clamps at last row without escaping focus
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history.last, 4);
+      expect(searchFocusNode.hasFocus, isFalse);
+
+      // Navigates back up to row 0
+      for (var expected = 3; expected >= 0; expected--) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pump();
+        expect(history.last, expected);
+        expect(searchFocusNode.hasFocus, isFalse);
+      }
+    });
+
+    testWidgets(
+        'advances only one row per ArrowDown when a descendant inside child '
+        'has focus', (tester) async {
+      final history = <int?>[];
+      var hovered = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return DataTableKeyboardHover(
+                  rowCount: 5,
+                  hoveredRowIndex: hovered,
+                  onHoveredRowChanged: (idx) {
+                    setState(() => hovered = idx ?? 0);
+                    history.add(idx);
+                  },
+                  child: TextButton(
+                    autofocus: true,
+                    onPressed: () {},
+                    child: Text('Row:$hovered'),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history, [1]);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history, [1, 2]);
+    });
+
+    testWidgets(
+      'ignores arrow keys while an EditableText inside child has focus',
+      (tester) async {
+      final history = <int?>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DataTableKeyboardHover(
+              rowCount: 3,
+              hoveredRowIndex: 0,
+              onHoveredRowChanged: history.add,
+              child: const TextField(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(history, isEmpty);
     });
   });
 }

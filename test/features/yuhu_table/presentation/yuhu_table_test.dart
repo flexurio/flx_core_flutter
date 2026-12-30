@@ -39,6 +39,7 @@ void main() {
       void Function(List<Map<String, dynamic>>)? onSelectChanged,
       bool freezeFirstColumn = false,
       bool freezeLastColumn = false,
+      int? rowsPerPage,
       Color? Function(Map<String, dynamic>, int)? rowColorBuilder,
     }) {
       return MaterialApp(
@@ -55,6 +56,7 @@ void main() {
                 onSelectChanged: onSelectChanged,
                 freezeFirstColumn: freezeFirstColumn,
                 freezeLastColumn: freezeLastColumn,
+                rowsPerPage: rowsPerPage,
                 rowColorBuilder: rowColorBuilder,
               ),
             ),
@@ -195,10 +197,7 @@ void main() {
         isNull,
       );
 
-      // Tap inside table to focus it
-      await tester.tap(find.text('Alice'));
-      await tester.pump();
-
+      // Immediately press arrow keys without tapping inside the table first
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
       expect(
@@ -225,6 +224,81 @@ void main() {
       expect(
         tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
         isNull,
+      );
+    });
+
+    testWidgets('hovers through all rows beyond 2 without needing Tab',
+        (tester) async {
+      final manyRows = List.generate(
+        5,
+        (i) => {'id': i + 1, 'name': 'User ${i + 1}', 'age': 20 + i},
+      );
+      await tester.pumpWidget(createTestWidget(data: manyRows));
+      await tester.pumpAndSettle();
+
+      final keyboardHover = find.byType(DataTableKeyboardHover);
+      for (var expected = 0; expected < manyRows.length; expected++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        expect(
+          tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+          expected,
+        );
+      }
+
+      // Clamps at last row
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        manyRows.length - 1,
+      );
+    });
+
+    testWidgets(
+        'hovers through empty filler rows up to rowsPerPage when data has '
+        'fewer rows', (tester) async {
+      final fiveRows = List.generate(
+        5,
+        (i) => {'id': i + 1, 'name': 'User ${i + 1}', 'age': 20 + i},
+      );
+      await tester.pumpWidget(
+        createTestWidget(
+          data: fiveRows,
+          rowsPerPage: 10,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final keyboardHover = find.byType(DataTableKeyboardHover);
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).rowCount,
+        10,
+      );
+
+      for (var expected = 0; expected < 10; expected++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        expect(
+          tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+          expected,
+        );
+      }
+
+      // Clamps at the last visual row (index 9)
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        9,
+      );
+
+      // Navigates back up into the filled rows
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(
+        tester.widget<DataTableKeyboardHover>(keyboardHover).hoveredRowIndex,
+        8,
       );
     });
 

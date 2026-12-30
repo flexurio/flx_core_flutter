@@ -133,9 +133,17 @@ class _YuhuTableState<T> extends State<YuhuTable<T>> {
       });
     }
     if (_controller.hoveredRowIndex != null &&
-        _controller.hoveredRowIndex! >= widget.data.length) {
+        _controller.hoveredRowIndex! >= _displayRowCount) {
       _controller.hoveredRowIndex = null;
     }
+  }
+
+  int get _displayRowCount {
+    final rowsPerPage = widget.rowsPerPage;
+    if (rowsPerPage != null && rowsPerPage > widget.data.length) {
+      return rowsPerPage;
+    }
+    return widget.data.length;
   }
 
   void _handleKeyboardHover(int? index) {
@@ -266,7 +274,7 @@ class _YuhuTableState<T> extends State<YuhuTable<T>> {
             );
 
             return DataTableKeyboardHover(
-              rowCount: widget.data.length,
+              rowCount: _displayRowCount,
               hoveredRowIndex: _controller.hoveredRowIndex,
               onHoveredRowChanged: _handleKeyboardHover,
               child: tableLayout,
